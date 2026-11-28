@@ -59,6 +59,8 @@ jobs:
   package:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: geode-sdk/build-geode-mod/combine@main
         id: build
@@ -66,3 +68,16 @@ jobs:
         with:
           name: mod-geometry-dash
           path: ${{ steps.build.outputs.build-output }}
+
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SALIDA: ${{ steps.build.outputs.build-output }}
+        run: |
+          mkdir release
+          find "$SALIDA" -name '*.geode' -exec cp {} release/gd-discord-presence.geode \;
+          curl -fsSL -o release/app-auxiliar.apk https://raw.githubusercontent.com/MalikHw/Dihcord/a79422d5d40d6c29d0a63edb2fbe43c86d324814/resources/gd-discord-rpc.apk
+          gh release create "v1.0.${{ github.run_number }}" release/* \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "Mod para GD 2.2081 (v1.0.${{ github.run_number }})" \
+            --notes "Instala el .geode desde Geode y la app auxiliar (APK). Basado en Discord RPC Mobile de MalikHw47 (GPL-3.0): https://github.com/MalikHw/Dihcord/tree/a79422d5d40d6c29d0a63edb2fbe43c86d324814"
