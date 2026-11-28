@@ -233,6 +233,61 @@ jobs:
           		if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;""")
           p.write_text(s, encoding="utf-8")
 
+      - name: Best desde StartPos o checkpoint
+        shell: python
+        run: |
+          from pathlib import Path
+          p = Path("src/main.cpp")
+          s = p.read_text(encoding="utf-8")
+
+          def cambiar(viejo, nuevo):
+              global s
+              assert s.count(viejo) == 1, "No se encontro: " + viejo
+              s = s.replace(viejo, nuevo)
+
+          cambiar("#include <ctime>", "#include <ctime>\n#include <map>\n#include <algorithm>")
+          cambiar("static bool g_startpos = false;", """static bool g_startpos = false;
+          static bool g_resetting = false;
+          // Mejor % alcanzado desde cada punto de inicio: {modo, % inicial}
+          static std::map<std::pair<int, int>, int> g_bests;
+
+          static int bestHere(int percent) {
+          	int& best = g_bests[{(g_practice ? 2 : 0) + (g_startpos ? 1 : 0), g_from}];
+          	best = std::max(best, percent);
+          	return best;
+          }""")
+
+          cambiar('progress = fmt::format("{}: {}% -> {}%", mode, g_from, objects);',
+                  'progress = fmt::format("{}: {}% -> {}% | Best aqui: {}%", mode, g_from, objects, bestHere(objects));')
+          cambiar('progress += fmt::format(" | Best: {}%", lvl->getNormalPercent());',
+                  'progress += fmt::format(" | Best 0%: {}%", lvl->getNormalPercent());')
+
+          # Medir en cada fotograma, para no perder el % exacto de la muerte
+          cambiar("""	void resetLevel() {
+          		PlayLayer::resetLevel();
+          		g_from = this->getCurrentPercentInt();
+          		readMode();
+          	}""", """	void resetLevel() {
+          		g_resetting = true;
+          		PlayLayer::resetLevel();
+          		g_from = this->getCurrentPercentInt();
+          		readMode();
+          		g_resetting = false;
+          	}
+
+          	void postUpdate(float dt) {
+          		PlayLayer::postUpdate(dt);
+          		if (g_resetting || this->isPlatformer()) return;
+          		readMode();
+          		if (g_practice || g_startpos) bestHere(this->getCurrentPercentInt());
+          	}""".replace("this->isPlatformer()", "m_level->isPlatformer()"))
+          cambiar("g_practice = g_startpos = false;\n", "g_practice = g_startpos = false;\n		g_bests.clear();\n")
+          cambiar("""PlayLayer::levelComplete();
+          """, """PlayLayer::levelComplete();
+          		if (g_practice || g_startpos) bestHere(100);
+          """)
+          p.write_text(s, encoding="utf-8")
+
       - uses: geode-sdk/build-geode-mod@main
         with:
           combine: true
