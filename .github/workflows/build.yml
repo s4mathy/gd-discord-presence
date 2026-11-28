@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: MalikHw/Dihcord
-          ref: a79422d
+          ref: a79422d5d40d6c29d0a63edb2fbe43c86d324814
 
       - name: Aplicar cambios
         shell: python
