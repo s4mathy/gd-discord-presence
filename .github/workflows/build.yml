@@ -9,8 +9,11 @@ jobs:
   build:
     strategy:
       matrix:
-        target: [Android32, Android64]
-    runs-on: ubuntu-latest
+        include:
+          - { target: Android32, os: ubuntu-latest }
+          - { target: Android64, os: ubuntu-latest }
+          - { target: Win64, os: windows-latest }
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -288,6 +291,40 @@ jobs:
           """)
           p.write_text(s, encoding="utf-8")
 
+      - name: Nivel sin creador (nombre e ID)
+        shell: python
+        run: |
+          from pathlib import Path
+          p = Path("src/main.cpp")
+          s = p.read_text(encoding="utf-8")
+          a = s.index("else if (robtop.contains(id))")
+          b = s.index("m_last = fmt::format(", a)
+          s = s[:a] + """else details = fmt::format("{} ({})", std::string(lvl->m_levelName), id);
+          		}
+
+          		""" + s[b:]
+          p.write_text(s, encoding="utf-8")
+
+      - uses: actions/checkout@v5
+        with:
+          path: _extra
+
+      - name: Soporte para Windows
+        shell: python
+        run: |
+          import json
+          from pathlib import Path
+          p = Path("src/helper.cpp")
+          android = p.read_text(encoding="utf-8")
+          windows = Path("_extra/windows/helper_win.inc").read_text(encoding="utf-8")
+          p.write_text('#include <Geode/Geode.hpp>\n#include "helper.hpp"\n#ifdef GEODE_IS_ANDROID\n'
+                       + android + "\n#else\n" + windows + "\n#endif\n", encoding="utf-8")
+          m = Path("mod.json")
+          j = json.loads(m.read_text(encoding="utf-8"))
+          j["gd"]["win"] = "2.2081"
+          j["description"] = "Discord Rich Presence for Geometry Dash on Android and Windows."
+          m.write_text(json.dumps(j, indent=4), encoding="utf-8")
+
       - uses: geode-sdk/build-geode-mod@main
         with:
           combine: true
@@ -319,4 +356,4 @@ jobs:
           gh release create "v1.0.${{ github.run_number }}" release/* \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --title "Mod para GD 2.2081 (v1.0.${{ github.run_number }})" \
-            --notes "Instala el APK y luego el .geode desde Geode. El mod abre la app auxiliar solo. Basado en Discord RPC Mobile de MalikHw47 (GPL-3.0): https://github.com/MalikHw/Dihcord/tree/a79422d5d40d6c29d0a63edb2fbe43c86d324814"
+            --notes "El mismo .geode sirve para Windows y Android (GD 2.2081). El APK es solo para Android. Basado en Discord RPC Mobile de MalikHw47 (GPL-3.0): https://github.com/MalikHw/Dihcord/tree/a79422d5d40d6c29d0a63edb2fbe43c86d324814"
