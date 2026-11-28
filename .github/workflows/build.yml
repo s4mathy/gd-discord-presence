@@ -138,6 +138,101 @@ jobs:
           cambiar("#include <cerrno>", "#include <cerrno>\n#include <ctime>")
           p.write_text(s, encoding="utf-8")
 
+      - name: Dificultad, practica y StartPos
+        shell: python
+        run: |
+          from pathlib import Path
+          p = Path("src/main.cpp")
+          s = p.read_text(encoding="utf-8")
+
+          def cambiar(viejo, nuevo):
+              global s
+              assert s.count(viejo) == 1, "No se encontro: " + viejo
+              s = s.replace(viejo, nuevo)
+
+          extra = """// Datos del intento actual
+          static int g_from = 0;
+          static bool g_practice = false;
+          static bool g_startpos = false;
+
+          // Devuelve {nombre visible, archivo del icono}
+          static std::pair<std::string, std::string> difficulty(GJGameLevel* lvl, bool official) {
+          	if (lvl->m_autoLevel) return {"Auto", "auto"};
+          	if (lvl->m_demon.value() > 0) {
+          		switch (lvl->m_demonDifficulty) {
+          			case 3: return {"Easy Demon", "demon-easy"};
+          			case 4: return {"Medium Demon", "demon-medium"};
+          			case 5: return {"Insane Demon", "demon-insane"};
+          			case 6: return {"Extreme Demon", "demon-extreme"};
+          			default: return {"Hard Demon", "demon-hard"};
+          		}
+          	}
+          	int d = official ? static_cast<int>(lvl->m_difficulty)
+          		: (lvl->m_ratings > 0 ? lvl->m_ratingsSum / lvl->m_ratings : 0);
+          	switch (d) {
+          		case 1: return {"Easy", "easy"};
+          		case 2: return {"Normal", "normal"};
+          		case 3: return {"Hard", "hard"};
+          		case 4: return {"Harder", "harder"};
+          		case 5: return {"Insane", "insane"};
+          		case 6: return {"Demon", "demon"};
+          		default: return {"Unrated", "unrated"};
+          	}
+          }
+
+          class Pump : public CCObject {"""
+          cambiar("class Pump : public CCObject {", extra)
+
+          cambiar("std::string st, details;", "std::string st, details, icon, iconText;")
+
+          a = s.index('st = lvl->isPlatformer()')
+          b = s.index('int id = lvl->m_levelID.value();')
+          s = s[:a] + """std::string progress;
+          			if (lvl->isPlatformer()) progress = "Modo plataforma";
+          			else {
+          				if (g_practice || g_startpos) {
+          					std::string mode = g_practice ? (g_startpos ? "Practica+StartPos" : "Practica") : "StartPos";
+          					progress = fmt::format("{}: {}% -> {}%", mode, g_from, objects);
+          				}
+          				else progress = fmt::format("Actual: {}%", objects);
+          				progress += fmt::format(" | Best: {}%", lvl->getNormalPercent());
+          			}
+          			auto diff = difficulty(lvl, robtop.contains(lvl->m_levelID.value()));
+          			iconText = diff.first;
+          			icon = "https://raw.githubusercontent.com/jozsefsallai/GDBrowser/958c12cf2b4aab5539a405578cc171a47cdab038/assets/gdfaces/" + diff.second + ".png";
+          			st = diff.first + " | " + progress;
+
+          			""" + s[b:]
+
+          cambiar('R"({{"name":"{}","state":"{}","details":"{}","start":{}}})",',
+                  'R"({{"name":"{}","state":"{}","details":"{}","start":{},"smallKey":"{}","smallText":"{}"}})",')
+          cambiar('esc(name), esc(st), esc(details), m_start\n',
+                  'esc(name), esc(st), esc(details), m_start, esc(icon), esc(iconText)\n')
+
+          # Guardar desde que porcentaje empieza cada intento
+          cambiar("""	void refresh(float) {
+          		Rpc::get().update(RpcState::Level, m_level, this->getCurrentPercentInt());
+          	}""", """	void readMode() {
+          		g_practice = m_isPracticeMode;
+          		g_startpos = m_startPosObject != nullptr;
+          	}
+
+          	void refresh(float) {
+          		readMode();
+          		Rpc::get().update(RpcState::Level, m_level, this->getCurrentPercentInt());
+          	}
+
+          	void resetLevel() {
+          		PlayLayer::resetLevel();
+          		g_from = this->getCurrentPercentInt();
+          		readMode();
+          	}""")
+          cambiar("""		if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;""",
+                  """		g_from = 0;
+          		g_practice = g_startpos = false;
+          		if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;""")
+          p.write_text(s, encoding="utf-8")
+
       - uses: geode-sdk/build-geode-mod@main
         with:
           combine: true
