@@ -260,7 +260,7 @@ jobs:
           cambiar('progress = fmt::format("{}: {}% -> {}%", mode, g_from, objects);',
                   'progress = fmt::format("{}: {}% -> {}% | Best {}: {}%", mode, g_from, objects, g_practice ? "checkpoint" : "StartPos", bestHere(objects));')
           cambiar('progress += fmt::format(" | Best: {}%", lvl->getNormalPercent());',
-                  'progress += fmt::format(" | Best 0%: {}%", lvl->getNormalPercent());')
+                  'if (!g_practice && !g_startpos) progress += fmt::format(" | Best 0%: {}%", lvl->getNormalPercent());')
 
           # Medir en cada fotograma, para no perder el % exacto de la muerte
           cambiar("""	void resetLevel() {
@@ -286,35 +286,6 @@ jobs:
           """, """PlayLayer::levelComplete();
           		if (g_practice || g_startpos) bestHere(100);
           """)
-          p.write_text(s, encoding="utf-8")
-
-      - name: Textos cortos
-        shell: python
-        run: |
-          from pathlib import Path
-          p = Path("src/main.cpp")
-          s = p.read_text(encoding="utf-8")
-
-          def cambiar_bloque(desde, hasta, nuevo):
-              global s
-              a = s.index(desde)
-              b = s.index(hasta, a)
-              s = s[:a] + nuevo + s[b:]
-
-          # SP = StartPos, CHEP = checkpoint
-          cambiar_bloque('std::string progress;', 'auto diff = difficulty(', """std::string progress;
-          			if (lvl->isPlatformer()) progress = "Plataforma";
-          			else if (g_practice || g_startpos)
-          				progress = fmt::format("{} {}→{} | Max {} | Best {}",
-          					g_practice ? "CHEP" : "SP", g_from, objects, bestHere(objects), lvl->getNormalPercent());
-          			else progress = fmt::format("{}% | Best {}%", objects, lvl->getNormalPercent());
-          			""")
-
-          # Primera linea: solo el nombre del nivel
-          cambiar_bloque('int id = lvl->m_levelID.value();', 'm_last = fmt::format(', """details = std::string(lvl->m_levelName);
-          		}
-
-          		""")
           p.write_text(s, encoding="utf-8")
 
       - uses: geode-sdk/build-geode-mod@main
