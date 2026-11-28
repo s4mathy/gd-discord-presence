@@ -258,7 +258,7 @@ jobs:
           }""")
 
           cambiar('progress = fmt::format("{}: {}% -> {}%", mode, g_from, objects);',
-                  'progress = fmt::format("{}: {}% -> {}% | Best aqui: {}%", mode, g_from, objects, bestHere(objects));')
+                  'progress = fmt::format("{}: {}% -> {}% | Best {}: {}%", mode, g_from, objects, g_practice ? "checkpoint" : "StartPos", bestHere(objects));')
           cambiar('progress += fmt::format(" | Best: {}%", lvl->getNormalPercent());',
                   'progress += fmt::format(" | Best 0%: {}%", lvl->getNormalPercent());')
 
