@@ -1,0 +1,67 @@
+# Basado en Discord RPC Mobile de MalikHw47 (GPL-3.0): https://github.com/MalikHw/Dihcord
+# Compila la version para GD 2.2081 mostrando nivel, % actual y Best.
+name: Compilar mod
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        target: [Android32, Android64]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: MalikHw/Dihcord
+          ref: a79422d
+
+      - name: Aplicar cambios
+        shell: python
+        run: |
+          from pathlib import Path
+          p = Path("src/main.cpp")
+          s = p.read_text(encoding="utf-8")
+
+          def cambiar(viejo, nuevo):
+              global s
+              assert s.count(viejo) == 1, "No se encontro: " + viejo
+              s = s.replace(viejo, nuevo)
+
+          cambiar('''st = settingText("level-status", "Playing a level ({percent}%)");
+          ''', '''st = lvl->isPlatformer()
+          				? std::string("Modo plataforma")
+          				: fmt::format("Actual: {}% | Best: {}%", objects, lvl->getNormalPercent());
+          ''')
+          cambiar('''			replacePlaceholder(st, "{percent}", std::to_string(lvl->isPlatformer() ? 0 : lvl->getNormalPercent()));
+          ''', '')
+          cambiar('''Rpc::get().update(RpcState::Level, m_level);
+          	}
+
+          	bool init''', '''Rpc::get().update(RpcState::Level, m_level, this->getCurrentPercentInt());
+          	}
+
+          	bool init''')
+          cambiar('schedule_selector(RpcPlayLayer::refresh), 30.f', 'schedule_selector(RpcPlayLayer::refresh), 1.f')
+          cambiar('''PlayLayer::levelComplete();
+          		Rpc::get().update(RpcState::Level, m_level);''', '''PlayLayer::levelComplete();
+          		Rpc::get().update(RpcState::Level, m_level, 100);''')
+          p.write_text(s, encoding="utf-8")
+
+      - uses: geode-sdk/build-geode-mod@main
+        with:
+          combine: true
+          target: ${{ matrix.target }}
+          bindings-ref: 5db3b324c53cd8124efa7453131252bb78362c28
+
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: build
+      - uses: actions/upload-artifact@v5
+        with:
+          name: mod-geometry-dash
+          path: ${{ steps.build.outputs.build-output }}
