@@ -54,6 +54,7 @@ jobs:
           combine: true
           target: ${{ matrix.target }}
           bindings-ref: 5db3b324c53cd8124efa7453131252bb78362c28
+          configure-args: -DSKIP_BUILDING_CODEGEN=OFF
 
   package:
     needs: build
