@@ -1,0 +1,31 @@
+# Trae la app auxiliar publicada por el autor original (MalikHw47, GPL-3.0) para diagnostico.
+name: Traer app nueva
+
+on:
+  workflow_dispatch:
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Descargar y revisar
+        run: |
+          gh release view --repo MalikHw/Dihcord --json tagName,publishedAt,assets --jq '"TAG \(.tagName) \(.publishedAt) \([.assets[].name]|join(" "))"'
+          mkdir orig release
+          gh release download --repo MalikHw/Dihcord --dir orig
+          for z in orig/*.geode orig/*.zip; do [ -f "$z" ] && unzip -o -q "$z" -d orig/x; done
+          APK=$(find orig -name '*.apk' | head -1)
+          test -n "$APK"
+          cp "$APK" release/app-auxiliar-nueva.apk
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt | sort -V | tail -1)
+          echo "SHA256 $(sha256sum release/app-auxiliar-nueva.apk)"
+          $AAPT dump badging release/app-auxiliar-nueva.apk | grep -E 'package:|permission|launchable'
+      - name: Publicar
+        run: |
+          gh release create "diagnostico-${{ github.run_number }}" release/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease \
+            --title "App auxiliar nueva (diagnostico)" \
+            --notes "APK publicado por MalikHw47: https://github.com/MalikHw/Dihcord (GPL-3.0). Desinstala la app anterior antes de instalar."
