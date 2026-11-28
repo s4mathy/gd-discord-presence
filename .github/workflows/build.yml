@@ -301,12 +301,12 @@ jobs:
               b = s.index(hasta, a)
               s = s[:a] + nuevo + s[b:]
 
-          # SP = StartPos, CHECKP = checkpoint
+          # SP = StartPos, CHEP = checkpoint
           cambiar_bloque('std::string progress;', 'auto diff = difficulty(', """std::string progress;
           			if (lvl->isPlatformer()) progress = "Plataforma";
           			else if (g_practice || g_startpos)
           				progress = fmt::format("{} {}→{} | Max {} | Best {}",
-          					g_practice ? "CHECKP" : "SP", g_from, objects, bestHere(objects), lvl->getNormalPercent());
+          					g_practice ? "CHEP" : "SP", g_from, objects, bestHere(objects), lvl->getNormalPercent());
           			else progress = fmt::format("{}% | Best {}%", objects, lvl->getNormalPercent());
           			""")
 
