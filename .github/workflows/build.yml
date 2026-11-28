@@ -200,7 +200,7 @@ jobs:
           			auto diff = difficulty(lvl, robtop.contains(lvl->m_levelID.value()));
           			iconText = diff.first;
           			icon = "https://raw.githubusercontent.com/jozsefsallai/GDBrowser/958c12cf2b4aab5539a405578cc171a47cdab038/assets/gdfaces/" + diff.second + ".png";
-          			st = diff.first + " | " + progress;
+          			st = progress;
 
           			""" + s[b:]
 
