@@ -49,6 +49,92 @@ jobs:
           		Rpc::get().update(RpcState::Level, m_level, 100);''')
           p.write_text(s, encoding="utf-8")
 
+      - name: Abrir la app auxiliar desde el mod
+        shell: python
+        run: |
+          from pathlib import Path
+          p = Path("src/helper.cpp")
+          s = p.read_text(encoding="utf-8")
+
+          def cambiar(viejo, nuevo):
+              global s
+              assert s.count(viejo) == 1, "No se encontro: " + viejo
+              s = s.replace(viejo, nuevo)
+
+          lanzar = """bool launchHelper() {
+          		auto vm = JniHelper::getJavaVM();
+          		JNIEnv* env = nullptr;
+          		if (!vm || vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) != JNI_OK || !env) return false;
+          		if (env->PushLocalFrame(16) != 0) return false;
+
+          		auto thread = env->FindClass("android/app/ActivityThread");
+          		auto current = env->GetStaticMethodID(thread, "currentApplication", "()Landroid/app/Application;");
+          		auto app = env->CallStaticObjectMethod(thread, current);
+          		auto intentClass = env->FindClass("android/content/Intent");
+          		auto intent = env->NewObject(intentClass, env->GetMethodID(intentClass, "<init>", "()V"));
+          		env->CallObjectMethod(
+          			intent,
+          			env->GetMethodID(intentClass, "setClassName", "(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;"),
+          			env->NewStringUTF(APP_PACKAGE), env->NewStringUTF("com.malikhw.gddiscordrpc.RpcActivity")
+          		);
+          		env->CallObjectMethod(intent, env->GetMethodID(intentClass, "addFlags", "(I)Landroid/content/Intent;"), 0x10000000);
+          		auto context = env->FindClass("android/content/Context");
+          		env->CallVoidMethod(app, env->GetMethodID(context, "startActivity", "(Landroid/content/Intent;)V"), intent);
+
+          		bool ok = !env->ExceptionCheck();
+          		if (!ok) env->ExceptionClear();
+          		env->PopLocalFrame(nullptr);
+          		return ok;
+          	}
+
+          	"""
+          a = s.index("bool appIsInstalled() {")
+          b = s.index("void copyApk(")
+          s = s[:a] + lanzar + s[b:]
+
+          # Boton Retry: abrir la app en vez de esperar a que ya este abierta
+          cambiar("if (!portIsListening()) {", "if (!launchHelper()) {")
+          cambiar('"Discord RPC helper is running"', '"Abriendo la app auxiliar"')
+          cambiar("Install and start it, then hit <cg>Retry</c>. It might say it is harmful but this one is safe. after installation run it. click Start Presence. then go back here!",
+                  "Instala el APK y pulsa <cg>Retry</c>. El mod abre la app solo.")
+          cambiar('"Discord RPC is not working. Make sure the presence is running from the app"',
+                  '"No se pudo conectar con la app auxiliar"')
+
+          # Al iniciar: si no responde, abrirla
+          a = s.index("bool apphelper::probe() {")
+          b = s.index("void apphelper::promptInstall() {")
+          s = s[:a] + """bool apphelper::probe() {
+          	static bool launched = false;
+          	static int waits = 0;
+          	if (portIsListening()) {
+          		g_failureAnnounced = false;
+          		return true;
+          	}
+          	if (!launched) {
+          		launched = launchHelper();
+          		if (!launched && !Mod::get()->setSavedValue("install-prompt-shown", true)) promptInstallImpl();
+          		return false;
+          	}
+          	if (++waits >= 4) announceFailure();
+          	return false;
+          }
+
+          """ + s[b:]
+
+          # Si la app se cerro, volver a abrirla (como mucho cada 30 s)
+          cambiar("""announceFailure();
+          		closeSocket();""", """closeSocket();
+          		static time_t last = 0;
+          		if (time(nullptr) - last >= 30) {
+          			last = time(nullptr);
+          			if (!launchHelper()) announceFailure();
+          		}""")
+
+          # Esta version del APK se cierra con "quit"
+          cambiar('::send(g_sock, "disconnect", 10, MSG_NOSIGNAL);', '::send(g_sock, "quit", 4, MSG_NOSIGNAL);')
+          cambiar("#include <cerrno>", "#include <cerrno>\n#include <ctime>")
+          p.write_text(s, encoding="utf-8")
+
       - uses: geode-sdk/build-geode-mod@main
         with:
           combine: true
@@ -80,4 +166,4 @@ jobs:
           gh release create "v1.0.${{ github.run_number }}" release/* \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --title "Mod para GD 2.2081 (v1.0.${{ github.run_number }})" \
-            --notes "Instala el .geode desde Geode y la app auxiliar (APK). Basado en Discord RPC Mobile de MalikHw47 (GPL-3.0): https://github.com/MalikHw/Dihcord/tree/a79422d5d40d6c29d0a63edb2fbe43c86d324814"
+            --notes "Instala el APK y luego el .geode desde Geode. El mod abre la app auxiliar solo. Basado en Discord RPC Mobile de MalikHw47 (GPL-3.0): https://github.com/MalikHw/Dihcord/tree/a79422d5d40d6c29d0a63edb2fbe43c86d324814"
