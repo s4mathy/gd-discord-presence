@@ -47,6 +47,9 @@ jobs:
           cambiar('''PlayLayer::levelComplete();
           		Rpc::get().update(RpcState::Level, m_level);''', '''PlayLayer::levelComplete();
           		Rpc::get().update(RpcState::Level, m_level, 100);''')
+          # Discord rechaza textos de menos de 2 caracteres: el menu no puede ir vacio
+          cambiar('st = settingText("menu-status", "Browsing Menus");',
+                  'st = settingText("menu-status", "Browsing Menus"); details = "Menu principal";')
           p.write_text(s, encoding="utf-8")
 
       - name: Abrir la app auxiliar desde el mod
