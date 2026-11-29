@@ -194,7 +194,7 @@ jobs:
           			if (lvl->isPlatformer()) progress = "Modo plataforma";
           			else {
           				if (g_practice || g_startpos) {
-          					std::string mode = g_practice ? (g_startpos ? "Practica+StartPos" : "Practica") : "StartPos";
+          					std::string mode = g_practice ? (g_startpos ? "CheckP+SP" : "Practica") : "StartPos";
           					progress = fmt::format("{}: {}% -> {}%", mode, g_from, objects);
           				}
           				else progress = fmt::format("Actual: {}%", objects);
@@ -261,7 +261,7 @@ jobs:
           }""")
 
           cambiar('progress = fmt::format("{}: {}% -> {}%", mode, g_from, objects);',
-                  'progress = fmt::format("{}: {}% -> {}% | Best {}: {}%", mode, g_from, objects, g_practice ? "checkpoint" : "StartPos", bestHere(objects));')
+                  'progress = fmt::format("{}: {}% -> {}% | Best {}: {}%", mode, g_from, objects, g_practice ? "CheckP" : "StartPos", bestHere(objects));')
           cambiar('progress += fmt::format(" | Best: {}%", lvl->getNormalPercent());',
                   'if (!g_practice && !g_startpos) progress += lvl->getNormalPercent() >= 100 ? std::string(" | Best 0%: GG!") : fmt::format(" | Best 0%: {}%", lvl->getNormalPercent());')
 

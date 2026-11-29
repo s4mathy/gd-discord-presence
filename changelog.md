@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.19
+- Textos mas cortos en practica: Best CheckP y CheckP+SP
+
 ## v1.0.18
 - GG ahora se muestra como GG!
 

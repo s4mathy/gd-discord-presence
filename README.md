@@ -51,7 +51,7 @@ Primera línea: `Nombre del nivel (ID)`
 |---|---|
 | Normal | `Actual: 52% \| Best 0%: 80%` |
 | StartPos | `StartPos: 60% -> 74% \| Best StartPos: 91%` |
-| Práctica | `Practica: 35% -> 52% \| Best checkpoint: 61%` |
+| Práctica | `Practica: 35% -> 52% \| Best CheckP: 61%` |
 | Plataforma | `Modo plataforma` |
 
 Si ya pasaste el nivel desde 0%, en modo normal se muestra `Best 0%: GG!`.
