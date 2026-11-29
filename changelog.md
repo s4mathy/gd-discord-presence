@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.0.16
+## v1.0.17
 - Si pasaste el nivel desde 0%, el Best 0% muestra GG
 
 ## v1.0.15
