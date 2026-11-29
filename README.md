@@ -54,7 +54,7 @@ Primera línea: `Nombre del nivel (ID)`
 | Práctica | `Practica: 35% -> 52% \| Best checkpoint: 61%` |
 | Plataforma | `Modo plataforma` |
 
-Si ya pasaste el nivel desde 0%, en modo normal se muestra `Best 0%: GG`.
+Si ya pasaste el nivel desde 0%, en modo normal se muestra `Best 0%: GG!`.
 El Best de StartPos o checkpoint se reinicia al salir del nivel.
 En la vista pequeña del perfil, Discord puede cortar las líneas largas con "…".
 

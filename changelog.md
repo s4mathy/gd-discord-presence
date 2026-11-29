@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.18
+- GG ahora se muestra como GG!
+
 ## v1.0.17
 - Si pasaste el nivel desde 0%, el Best 0% muestra GG
 
