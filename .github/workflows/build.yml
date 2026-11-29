@@ -409,7 +409,8 @@ jobs:
         run: |
           mkdir release
           find "$SALIDA" -name '*.geode' -exec cp {} release/gd-discord-presence.geode \;
-          curl -fsSL -o release/app-auxiliar.apk https://raw.githubusercontent.com/MalikHw/Dihcord/a79422d5d40d6c29d0a63edb2fbe43c86d324814/resources/gd-discord-rpc.apk
+          gh release download diagnostico-3 --repo "${{ github.repository }}" --pattern app-auxiliar-nueva.apk --output release/app-auxiliar.apk
+          echo "8bba1e5ee554127f0cc17cc160bc0d1ccbf0e45ae26e1346128d393e4a16c739  release/app-auxiliar.apk" | sha256sum -c
           gh release create "v1.0.${{ github.run_number }}" release/* \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --title "Mod para GD 2.2081 (v1.0.${{ github.run_number }})" \

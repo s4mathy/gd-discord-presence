@@ -8,16 +8,16 @@ Para **Geometry Dash 2.2081** en **Android** y **Windows**.
 | Archivo | Dónde | Para qué |
 |---|---|---|
 | `gd-discord-presence.geode` | [Última release](https://github.com/s4mathy/gd-discord-presence/releases/latest) | El mod (Android y Windows) |
-| `app-auxiliar-nueva.apk` | [Release diagnostico-3](https://github.com/s4mathy/gd-discord-presence/releases/tag/diagnostico-3) | App auxiliar (solo Android) |
+| `app-auxiliar.apk` | [Última release](https://github.com/s4mathy/gd-discord-presence/releases/latest) | App auxiliar (solo Android) |
 
-> El `app-auxiliar.apk` de las releases `v1.0.x` es una versión antigua. No lo uses.
+> Usa el `app-auxiliar.apk` de la v1.0.15 o posterior. El de releases anteriores es una versión antigua.
 
 ## Activar en el celular (Android)
 
 ### La primera vez
 
 1. Instala [Geode](https://geode-sdk.org) y ten la app de Discord con tu sesión iniciada.
-2. Instala `app-auxiliar-nueva.apk`. Si tenías la app auxiliar antigua, desinstálala antes.
+2. Instala `app-auxiliar.apk`. Si tenías la app auxiliar antigua, desinstálala antes.
 3. Abre Geometry Dash desde Geode, entra en Geode y usa **Install from file** con el `.geode`. Reinicia el juego.
 4. En **Ajustes → Aplicaciones**, para **Discord** y para **GD Discord RPC**:
    - Quita las restricciones de batería.
