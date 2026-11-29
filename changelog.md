@@ -1,0 +1,36 @@
+# Changelog
+
+## v1.0.15
+- Geode muestra la version real del mod
+- Lista de cambios dentro del juego
+- Aviso cuando hay una version nueva
+
+## v1.0.14
+- Version para Windows
+- El nivel se muestra como nombre e ID, sin el creador
+
+## v1.0.13
+- En practica y StartPos: desde donde empezaste, por donde vas y el Best de ese punto
+- Vuelven los textos completos
+
+## v1.0.10
+- Prueba de textos cortos
+
+## v1.0.9
+- La dificultad se ve solo como icono
+
+## v1.0.8
+- Best desde el StartPos o checkpoint
+
+## v1.0.7
+- Icono de dificultad
+- Modo practica y StartPos
+
+## v1.0.6
+- Texto del menu principal
+
+## v1.0.5
+- El mod intenta abrir la app auxiliar
+
+## v1.0.4
+- Primera version: nivel, % actual y Best en Discord

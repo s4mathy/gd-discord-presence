@@ -63,9 +63,14 @@ En la vista pequeña del perfil, Discord puede cortar las líneas largas con "�
 - **No aparece nada (Windows):** cierra el juego, abre Discord de escritorio y vuelve a entrar.
 - **Geode ofrece actualizar "Discord RPC Mobile":** no aceptes, podrías perder estos cambios.
 
+## Actualizaciones
+
+Desde la v1.0.15, el juego avisa al llegar al menú si hay una release más nueva. **Descargar** abre la página; instala el nuevo `.geode` con **Install from file**.
+Los cambios de cada versión están en [changelog.md](changelog.md) y dentro de Geode.
+
 ## Compilar
 
-**Actions → Compilar mod → Run workflow.** Publica una release nueva.
+**Actions → Compilar mod → Run workflow.** Publica una release nueva. Antes, añade su entrada en `changelog.md`.
 
 ## Créditos y licencia
 

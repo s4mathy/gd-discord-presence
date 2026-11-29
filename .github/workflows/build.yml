@@ -325,6 +325,63 @@ jobs:
           j["description"] = "Discord Rich Presence for Geometry Dash on Android and Windows."
           m.write_text(json.dumps(j, indent=4), encoding="utf-8")
 
+      - name: Version, changelog y aviso de actualizacion
+        shell: python
+        run: |
+          import json, os, shutil
+          from pathlib import Path
+          m = Path("mod.json")
+          j = json.loads(m.read_text(encoding="utf-8"))
+          j["version"] = "1.0." + os.environ["GITHUB_RUN_NUMBER"]
+          m.write_text(json.dumps(j, indent=4), encoding="utf-8")
+          shutil.copyfile("_extra/changelog.md", "changelog.md")
+
+          p = Path("src/main.cpp")
+          s = p.read_text(encoding="utf-8")
+
+          def cambiar(viejo, nuevo):
+              global s
+              assert s.count(viejo) == 1, "No se encontro: " + viejo
+              s = s.replace(viejo, nuevo)
+
+          cambiar("class $modify(RpcMenuLayer, MenuLayer) {", """// Avisar (una vez por sesion) si hay una release mas nueva en GitHub
+          static void checkForUpdate() {
+          	static bool checked = false;
+          	if (checked) return;
+          	checked = true;
+
+          	web::WebRequest request;
+          	request.userAgent("gd-discord-presence");
+          	request.timeout(std::chrono::seconds(10));
+          	async::spawn(
+          		request.get("https://api.github.com/repos/${{ github.repository }}/releases/latest"),
+          		[](web::WebResponse response) {
+          			if (!response.ok()) return;
+          			auto json = response.json();
+          			if (!json) return;
+          			auto tag = json.unwrap()["tag_name"].asString().unwrapOr("");
+          			auto latest = VersionInfo::parse(tag);
+          			if (!latest || !(latest.unwrap() > Mod::get()->getVersion())) return;
+          			geode::createQuickPopup(
+          				"Nueva version",
+          				fmt::format("Hay una version nueva del mod: <cg>{}</c>. Tienes la {}.", tag, Mod::get()->getVersion().toVString()),
+          				"Luego", "Descargar",
+          				[tag](auto, bool download) {
+          					if (download) web::openLinkInBrowser("https://github.com/${{ github.repository }}/releases/tag/" + tag);
+          				}
+          			);
+          		}
+          	);
+          }
+
+          class $modify(RpcMenuLayer, MenuLayer) {""")
+          cambiar("if (!MenuLayer::init()) return false;", "if (!MenuLayer::init()) return false;\n		checkForUpdate();")
+          cambiar("#include <Geode/modify/MenuLayer.hpp>", """#include <Geode/modify/MenuLayer.hpp>
+          #include <Geode/ui/Popup.hpp>
+          #include <Geode/utils/async.hpp>
+          #include <Geode/utils/web.hpp>""")
+          p.write_text(s, encoding="utf-8")
+
       - uses: geode-sdk/build-geode-mod@main
         with:
           combine: true
