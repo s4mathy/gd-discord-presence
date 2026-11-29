@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.20
+- En practica con StartPos ahora dice Best C+SP
+
 ## v1.0.19
 - Textos mas cortos en practica: Best CheckP y CheckP+SP
 

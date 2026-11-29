@@ -261,7 +261,7 @@ jobs:
           }""")
 
           cambiar('progress = fmt::format("{}: {}% -> {}%", mode, g_from, objects);',
-                  'progress = fmt::format("{}: {}% -> {}% | Best {}: {}%", mode, g_from, objects, g_practice ? "CheckP" : "StartPos", bestHere(objects));')
+                  'progress = fmt::format("{}: {}% -> {}% | Best {}: {}%", mode, g_from, objects, g_practice ? (g_startpos ? "C+SP" : "CheckP") : "StartPos", bestHere(objects));')
           cambiar('progress += fmt::format(" | Best: {}%", lvl->getNormalPercent());',
                   'if (!g_practice && !g_startpos) progress += lvl->getNormalPercent() >= 100 ? std::string(" | Best 0%: GG!") : fmt::format(" | Best 0%: {}%", lvl->getNormalPercent());')
 
