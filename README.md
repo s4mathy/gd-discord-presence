@@ -53,9 +53,11 @@ Primera línea: `Nombre del nivel (ID)`
 | StartPos | `StartPos: 60% -> 74% \| Best StartPos: 91%` |
 | Práctica | `Practica: 35% -> 52% \| Best CheckP: 61%` |
 | Plataforma | `Modo plataforma` |
+| Noclip | `Noclip run: 52% \| Deaths: 3` |
 
 Si ya pasaste el nivel desde 0%, en modo normal se muestra `Best 0%: GG!`.
 El Best de StartPos o checkpoint se reinicia al salir del nivel.
+El noclip se detecta la primera vez que algo te habria matado. Ese intento no actualiza los Best que muestra el mod; el record guardado por el juego no se modifica.
 En la vista pequeña del perfil, Discord puede cortar las líneas largas con "…".
 
 ## Si algo falla

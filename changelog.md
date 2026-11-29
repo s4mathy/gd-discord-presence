@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.21
+- Noclip run con contador de muertes; con noclip no se actualiza ningun Best del mod
+- El mod ahora entrega la app auxiliar nueva
+
 ## v1.0.20
 - En practica con StartPos ahora dice Best C+SP
 

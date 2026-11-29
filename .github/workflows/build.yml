@@ -382,6 +382,139 @@ jobs:
           #include <Geode/utils/web.hpp>""")
           p.write_text(s, encoding="utf-8")
 
+      - name: Noclip (muertes y sin Best)
+        shell: python
+        run: |
+          from pathlib import Path
+          p = Path("src/main.cpp")
+          s = p.read_text(encoding="utf-8")
+
+          def cambiar(viejo, nuevo, veces=1):
+              global s
+              assert s.count(viejo) == veces, "No se encontro: " + viejo
+              s = s.replace(viejo, nuevo)
+
+          cambiar("static std::map<std::pair<int, int>, int> g_bests;", """static std::map<std::pair<int, int>, int> g_bests;
+
+          // Noclip: se detecta cuando el juego intenta matar al jugador y sigue vivo
+          static bool g_noclip = false;
+          static bool g_hit = false;
+          static bool g_touching = false;
+          static int g_deaths = 0;
+
+          // Best desde 0 sin noclip. Solo difiere del guardado por el juego en niveles donde hubo noclip
+          static GJGameLevel* g_cleanLevel = nullptr;
+          static int g_clean = 0;
+          static bool g_tainted = false;
+
+          static std::string cleanKey(GJGameLevel* lvl) {
+          	return fmt::format("clean-best-{}", lvl->m_levelID.value());
+          }
+
+          static void loadClean(GJGameLevel* lvl) {
+          	if (g_cleanLevel == lvl) return;
+          	g_cleanLevel = lvl;
+          	g_tainted = lvl->m_levelID.value() > 0 && Mod::get()->hasSavedValue(cleanKey(lvl));
+          	g_clean = g_tainted ? Mod::get()->getSavedValue<int>(cleanKey(lvl)) : static_cast<int>(lvl->getNormalPercent());
+          }
+
+          static void saveClean(GJGameLevel* lvl) {
+          	if (g_tainted && lvl->m_levelID.value() > 0) Mod::get()->setSavedValue<int>(cleanKey(lvl), g_clean);
+          }
+
+          static void trackClean(GJGameLevel* lvl, int percent) {
+          	loadClean(lvl);
+          	if (percent <= g_clean) return;
+          	g_clean = percent;
+          	saveClean(lvl);
+          }
+
+          static int shownBest(GJGameLevel* lvl) {
+          	loadClean(lvl);
+          	return g_tainted ? g_clean : static_cast<int>(lvl->getNormalPercent());
+          }""")
+
+          cambiar("best = std::max(best, percent);", "if (!g_noclip) best = std::max(best, percent);")
+
+          cambiar('if (lvl->isPlatformer()) progress = "Modo plataforma";', """if (g_noclip) {
+          				if (lvl->isPlatformer()) progress = fmt::format("Noclip run | Deaths: {}", g_deaths);
+          				else if (g_practice || g_startpos) progress = fmt::format("Noclip run: {}% -> {}% | Deaths: {}", g_from, objects, g_deaths);
+          				else progress = fmt::format("Noclip run: {}% | Deaths: {}", objects, g_deaths);
+          			}
+          			else if (lvl->isPlatformer()) progress = "Modo plataforma";""")
+
+          cambiar("lvl->getNormalPercent() >= 100 ?", "shownBest(lvl) >= 100 ?")
+          cambiar('fmt::format(" | Best 0%: {}%", lvl->getNormalPercent());', 'fmt::format(" | Best 0%: {}%", shownBest(lvl));')
+
+          cambiar("g_resetting = true;\n", "g_resetting = true;\n		g_noclip = g_hit = g_touching = false;\n		g_deaths = 0;\n")
+
+          cambiar("""if (g_resetting || m_level->isPlatformer()) return;
+          		readMode();
+          		if (g_practice || g_startpos) bestHere(this->getCurrentPercentInt());
+          	}""", """if (g_resetting) return;
+          		// Contar una muerte cada vez que empieza un choque
+          		if (g_hit && !g_touching) g_deaths++;
+          		g_touching = g_hit;
+          		g_hit = false;
+          		if (m_level->isPlatformer()) return;
+          		readMode();
+          		if (g_practice || g_startpos) bestHere(this->getCurrentPercentInt());
+          		else if (!g_noclip && !m_isTestMode && !m_player1->m_isDead) trackClean(m_level, this->getCurrentPercentInt());
+          	}
+
+          	// Ir antes que los mods de noclip para ver el resultado final
+          	static void onModify(auto& self) {
+          		(void) self.setHookPriorityPre("PlayLayer::destroyPlayer", Priority::First);
+          	}
+
+          	void destroyPlayer(PlayerObject* player, GameObject* object) {
+          		PlayLayer::destroyPlayer(player, object);
+          		if (g_resetting || m_hasCompletedLevel || !player || player->m_isDead) return;
+          		if (object && object == m_anticheatSpike) return;
+          		if (!g_noclip) {
+          			g_noclip = true;
+          			loadClean(m_level);
+          			g_tainted = true;
+          			saveClean(m_level);
+          		}
+          		g_hit = true;
+          	}""")
+
+          cambiar("if (g_practice || g_startpos) bestHere(100);\n", """if (g_practice || g_startpos) bestHere(100);
+          		else if (!g_noclip && !m_isTestMode) trackClean(m_level, 100);
+          """)
+
+          cambiar("g_bests.clear();\n", "g_bests.clear();\n		g_noclip = g_hit = g_touching = false;\n		g_deaths = 0;\n		g_cleanLevel = nullptr;\n")
+          cambiar("if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;",
+                  "if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;\n		loadClean(level);")
+          p.write_text(s, encoding="utf-8")
+
+      - name: Incluir la app auxiliar nueva
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download diagnostico-3 --repo "${{ github.repository }}" --pattern app-auxiliar-nueva.apk --output resources/gd-discord-rpc.apk --clobber
+          echo "8bba1e5ee554127f0cc17cc160bc0d1ccbf0e45ae26e1346128d393e4a16c739  resources/gd-discord-rpc.apk" | sha256sum -c
+
+      - name: Textos para la app auxiliar nueva
+        shell: python
+        run: |
+          from pathlib import Path
+          p = Path("src/helper.cpp")
+          s = p.read_text(encoding="utf-8")
+
+          def cambiar(viejo, nuevo):
+              global s
+              assert s.count(viejo) == 1, "No se encontro: " + viejo
+              s = s.replace(viejo, nuevo)
+
+          cambiar("if (!launchHelper()) {", "if (!portIsListening()) {")
+          cambiar("Instala el APK y pulsa <cg>Retry</c>. El mod abre la app solo.",
+                  "Instala el APK, abre la app, pulsa <cg>Start Presence</c> y luego <cg>Retry</c>.")
+          cambiar('"Abriendo la app auxiliar"', '"App auxiliar conectada"')
+          p.write_text(s, encoding="utf-8")
+
       - uses: geode-sdk/build-geode-mod@main
         with:
           combine: true
