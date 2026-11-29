@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.16
+- Si pasaste el nivel desde 0%, el Best 0% muestra GG
+
 ## v1.0.15
 - Geode muestra la version real del mod
 - Lista de cambios dentro del juego
