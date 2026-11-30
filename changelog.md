@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.1
+- Soporte para GD 2.2091 (Geode 6.1.0) ademas de 2.2081, con las mismas funciones
+- El aviso de actualizacion indica que archivo descargar
+
 ## v1.1.0
 - Nueva numeracion 1.1.x
 - Speedhack: de 0.90x a 1.10x no se marca; desde 0.89x y 1.11x si
