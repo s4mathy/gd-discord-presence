@@ -114,6 +114,23 @@ El mod no busca ningún menú en concreto: compara el tiempo del juego con el re
 - Las funciones que frenan el juego de otra forma (frame stepper, lock delta) pueden marcarse o no, según cómo lo hagan.
 - Probado con simulaciones; todavía no confirmado dentro del juego.
 
+### TPS / physics bypass
+
+El juego normal hace 240 pasos de física por segundo. Si hace más (desde unos 245), el mod lo marca. Por debajo de 240 no se marca nada.
+
+| Caso | Segunda línea |
+|---|---|
+| Normal | `TPS bypass 360: 52%` |
+| Práctica o StartPos | `TPS bypass 480: 35% -> 52%` |
+| Plataforma | `TPS bypass 360` |
+| Con noclip | `TPS bypass 360 \| Deaths: 3` |
+| Con speedhack | `Speedhack 2x + TPS 360: 52%` |
+
+- Tarda alrededor de 1,5 segundos en confirmarlo.
+- El intento no actualiza ningún Best del mod.
+- Se mide lo que el juego hace de verdad: con algunos mod menus el número puede no coincidir exactamente con el que escribiste.
+- Probado con simulaciones; todavía no confirmado dentro del juego.
+
 ### Cada cuánto se actualiza
 
 - Al jugar, el mod revisa el progreso cada **1 segundo**.

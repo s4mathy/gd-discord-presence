@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.4
+- Deteccion de TPS / physics bypass por encima de 240 (sin contar para Best)
+- Corregido: un TPS bypass ya no deberia verse como speedhack
+
 ## v1.1.3
 - Speedhack: vuelve el margen anterior, de 0.85x a 1.15x no se marca
 - La velocidad se sigue mostrando con decimales
