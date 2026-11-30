@@ -93,6 +93,23 @@ La primera vez que algo te habría matado y sigues vivo, el mod pasa a modo nocl
 - El récord guardado **por el juego** no se modifica. Para protegerlo, activa el Safe Mode de tu menú de hacks.
 - Todavía no está confirmado dentro del juego con cada menú de hacks (Mega Hack, QOLMod, Eclipse, GDH).
 
+### Speedhack
+
+El mod no busca ningún menú en concreto: compara el tiempo del juego con el reloj real, así que detecta velocidades menores y mayores que x1.
+
+| Modo | Segunda línea |
+|---|---|
+| Normal | `Speedhack run x0.5: 52%` |
+| Práctica o StartPos | `Speedhack run x2: 35% -> 52%` |
+| Plataforma | `Speedhack run x0.5` |
+| Con noclip a la vez | `Noclip+Speedhack x0.5: 52% \| Deaths: 3` |
+
+- Tarda alrededor de **1,5 segundos** en confirmarlo. Un uso más breve que eso puede no detectarse.
+- El intento queda marcado hasta que se reinicie y **no actualiza ningún Best** del mod. El récord guardado por el juego no se modifica.
+- Para no dar falsas alarmas se ignoran las pausas, las cargas y los tirones, y solo cuentan cambios mayores de un 15% (por ejemplo, x0.95 no se detecta).
+- Las funciones que frenan el juego de otra forma (frame stepper, lock delta) pueden marcarse o no, según cómo lo hagan.
+- Probado con simulaciones; todavía no confirmado dentro del juego.
+
 ### Cada cuánto se actualiza
 
 - Al jugar, el mod revisa el progreso cada **1 segundo**.

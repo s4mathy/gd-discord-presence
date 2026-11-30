@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.22
+- Deteccion de speedhack (mas lento o mas rapido que x1): muestra Speedhack run y la velocidad
+- Un intento con speedhack no actualiza ningun Best del mod
+
 ## v1.0.21
 - Noclip run con contador de muertes; con noclip no se actualiza ningun Best del mod
 - El mod ahora entrega la app auxiliar nueva

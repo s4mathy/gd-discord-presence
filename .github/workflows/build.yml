@@ -489,6 +489,135 @@ jobs:
                   "if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;\n		loadClean(level);")
           p.write_text(s, encoding="utf-8")
 
+      - name: Speedhack (texto propio y sin Best)
+        shell: python
+        run: |
+          import shutil
+          from pathlib import Path
+          shutil.copyfile("_extra/speed/speed.hpp", "src/speed.hpp")
+          p = Path("src/main.cpp")
+          s = p.read_text(encoding="utf-8")
+
+          def cambiar(viejo, nuevo, veces=1):
+              global s
+              assert s.count(viejo) == veces, "No se encontro: " + viejo
+              s = s.replace(viejo, nuevo)
+
+          cambiar('#include "helper.hpp"', """#include "helper.hpp"
+          #include "speed.hpp"
+          #include <chrono>
+          #include <Geode/modify/GJBaseGameLayer.hpp>""")
+
+          # Estado, y progreso retenido hasta saber que la velocidad era normal
+          cambiar("class Pump : public CCObject {", """static speed::Detector g_detector;
+          static double g_speed = 0; // 0 = sin speedhack en este intento
+          static int g_pending = -1;
+          static std::chrono::steady_clock::time_point g_lastFrame;
+
+          static void taintLevel(GJGameLevel* lvl) {
+          	loadClean(lvl);
+          	g_tainted = true;
+          	saveClean(lvl);
+          }
+
+          static void commitPending(GJGameLevel* lvl) {
+          	if (g_pending < 0) return;
+          	if (g_practice || g_startpos) {
+          		int& best = g_bests[{(g_practice ? 2 : 0) + (g_startpos ? 1 : 0), g_from}];
+          		best = std::max(best, g_pending);
+          	}
+          	else trackClean(lvl, g_pending);
+          	g_pending = -1;
+          }
+
+          static void finishAttempt(GJGameLevel* lvl) {
+          	if (g_detector.finish() && g_speed == 0) commitPending(lvl);
+          	else if (g_pending >= 0) taintLevel(lvl);
+          	g_pending = -1;
+          }
+
+          // Best del punto de inicio para mostrar (sin guardar nada)
+          static int shownHere(int percent) {
+          	int best = g_bests[{(g_practice ? 2 : 0) + (g_startpos ? 1 : 0), g_from}];
+          	return g_noclip || g_detector.suspicious() ? best : std::max(best, percent);
+          }
+
+          class Pump : public CCObject {""")
+
+          # El Best ya solo se guarda desde commitPending
+          a = s.index("static int bestHere(int percent) {")
+          b = s.index("// Devuelve {nombre visible, archivo del icono}")
+          viejo = s[a:b]
+          assert viejo.count("}") >= 1
+          s = s[:a] + s[b:]
+          cambiar('"C+SP" : "CheckP") : "StartPos", bestHere(objects));', '"C+SP" : "CheckP") : "StartPos", shownHere(objects));')
+
+          # Texto propio
+          cambiar("""if (g_noclip) {
+          				if""", """if (g_speed > 0) {
+          				std::string tag = g_noclip ? fmt::format("Noclip+Speedhack x{:g}", g_speed) : fmt::format("Speedhack run x{:g}", g_speed);
+          				if (lvl->isPlatformer()) progress = tag;
+          				else if (g_practice || g_startpos) progress = fmt::format("{}: {}% -> {}%", tag, g_from, objects);
+          				else progress = fmt::format("{}: {}%", tag, objects);
+          				if (g_noclip) progress += fmt::format(" | Deaths: {}", g_deaths);
+          			}
+          			else if (g_noclip) {
+          				if""")
+
+          # Registrar el progreso como pendiente
+          cambiar("""if (g_practice || g_startpos) bestHere(this->getCurrentPercentInt());
+          		else if (!g_noclip && !m_isTestMode && !m_player1->m_isDead) trackClean(m_level, this->getCurrentPercentInt());""",
+                  """if (g_noclip || g_speed > 0 || m_player1->m_isDead || m_hasCompletedLevel) return;
+          		if (g_practice || g_startpos || !m_isTestMode) g_pending = std::max(g_pending, this->getCurrentPercentInt());""")
+
+          # Cerrar el intento antes de cambiar de punto de inicio
+          cambiar("""g_resetting = true;
+          		g_noclip""", """if (m_level) finishAttempt(m_level);
+          		g_speed = 0;
+          		g_resetting = true;
+          		g_noclip""")
+
+          cambiar("""if (g_practice || g_startpos) bestHere(100);
+          		else if (!g_noclip && !m_isTestMode) trackClean(m_level, 100);""",
+                  """if (!g_noclip && g_speed == 0 && (g_practice || g_startpos || !m_isTestMode)) g_pending = 100;
+          		finishAttempt(m_level);""")
+
+          cambiar("g_bests.clear();\n", """g_bests.clear();
+          		g_detector.reset();
+          		g_speed = 0;
+          		g_pending = -1;
+          		g_lastFrame = {};
+          """)
+
+          # Medir cada fotograma, despues de cualquier mod que cambie el tiempo
+          cambiar("class $modify(RpcEditorLayer, LevelEditorLayer) {", """class $modify(RpcSpeedLayer, GJBaseGameLayer) {
+          	static void onModify(auto& self) {
+          		(void) self.setHookPriorityPre("GJBaseGameLayer::update", Priority::Last);
+          	}
+
+          	void update(float dt) {
+          		auto play = PlayLayer::get();
+          		if (play && static_cast<GJBaseGameLayer*>(play) == this) {
+          			auto now = std::chrono::steady_clock::now();
+          			double real = g_lastFrame.time_since_epoch().count() ? std::chrono::duration<double>(now - g_lastFrame).count() : 0;
+          			g_lastFrame = now;
+          			if (!g_resetting && !play->m_hasCompletedLevel && m_player1 && !m_player1->m_isDead) {
+          				auto result = g_detector.frame(dt, CCDirector::sharedDirector()->getDeltaTime(), real);
+          				if (result == speed::Result::Clean && g_speed == 0) commitPending(play->m_level);
+          				else if (result == speed::Result::Confirmed) {
+          					g_speed = g_detector.value();
+          					g_pending = -1;
+          					taintLevel(play->m_level);
+          				}
+          			}
+          		}
+          		GJBaseGameLayer::update(dt);
+          	}
+          };
+
+          class $modify(RpcEditorLayer, LevelEditorLayer) {""")
+          p.write_text(s, encoding="utf-8")
+
       - name: Incluir la app auxiliar nueva
         shell: bash
         env:
