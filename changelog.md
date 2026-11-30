@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.0
+- Nueva numeracion 1.1.x
+- Speedhack: de 0.90x a 1.10x no se marca; desde 0.89x y 1.11x si
+
 ## v1.0.24
 - El speedhack ahora se detecta desde 0.90x hacia abajo y desde 1.10x hacia arriba
 

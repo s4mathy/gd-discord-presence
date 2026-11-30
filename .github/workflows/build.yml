@@ -332,7 +332,8 @@ jobs:
           from pathlib import Path
           m = Path("mod.json")
           j = json.loads(m.read_text(encoding="utf-8"))
-          j["version"] = "1.0." + os.environ["GITHUB_RUN_NUMBER"]
+          # La serie 1.1 empieza en la compilacion 25 (v1.1.0)
+          j["version"] = f"1.1.{int(os.environ['GITHUB_RUN_NUMBER']) - 25}"
           m.write_text(json.dumps(j, indent=4), encoding="utf-8")
           shutil.copyfile("_extra/changelog.md", "changelog.md")
 
@@ -669,11 +670,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SALIDA: ${{ steps.build.outputs.build-output }}
         run: |
+          VERSION="v1.1.$(( ${{ github.run_number }} - 25 ))"
           mkdir release
           find "$SALIDA" -name '*.geode' -exec cp {} release/gd-discord-presence.geode \;
           gh release download diagnostico-3 --repo "${{ github.repository }}" --pattern app-auxiliar-nueva.apk --output release/app-auxiliar.apk
           echo "8bba1e5ee554127f0cc17cc160bc0d1ccbf0e45ae26e1346128d393e4a16c739  release/app-auxiliar.apk" | sha256sum -c
-          gh release create "v1.0.${{ github.run_number }}" release/* \
+          gh release create "$VERSION" release/* \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" \
-            --title "Mod para GD 2.2081 (v1.0.${{ github.run_number }})" \
+            --title "Mod para GD 2.2081 ($VERSION)" \
             --notes "El mismo .geode sirve para Windows y Android (GD 2.2081). El APK es solo para Android. Basado en Discord RPC Mobile de MalikHw47 (GPL-3.0): https://github.com/MalikHw/Dihcord/tree/a79422d5d40d6c29d0a63edb2fbe43c86d324814"

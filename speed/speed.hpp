@@ -12,9 +12,9 @@ namespace speed {
 
 constexpr double WINDOW = 0.5;    // segundos reales que se promedian
 constexpr int NEEDED = 3;         // ventanas seguidas para confirmar
-// Se marca desde 1.10x hacia arriba y desde 0.90x hacia abajo (con margen de redondeo)
-constexpr double FAST = 1.095;
-constexpr double SLOW = 0.905;
+// De 0.90x a 1.10x (incluidos) no se marca; desde 0.89x y 1.11x si
+constexpr double FAST = 1.105;
+constexpr double SLOW = 0.895;
 // Si solo el reloj nota que va rapido (el motor no), se exige una diferencia mayor
 constexpr double FAST_CLOCK_ONLY = 1.15;
 constexpr double MAX_GAP = 0.25;  // pausas, cargas y tirones grandes se ignoran
