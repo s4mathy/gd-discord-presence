@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.23
+- La velocidad del speedhack se muestra con dos decimales (2.67x, 1.28x, 0.73x)
+- Speedhack con noclip: texto corto "Speedhack: 2.67x | Deaths: N"
+
 ## v1.0.22
 - Deteccion de speedhack (mas lento o mas rapido que x1): muestra Speedhack run y la velocidad
 - Un intento con speedhack no actualiza ningun Best del mod

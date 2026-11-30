@@ -29,7 +29,7 @@ static void run(const char* name, bool expected, double expectedValue, std::func
 			}
 		}
 	}
-	bool ok = expected ? detected == 200 && std::abs(value - expectedValue) < 0.06 : detected == 0;
+	bool ok = expected ? detected == 200 && std::abs(value - expectedValue) < 0.005 : detected == 0;
 	if (!ok) fails++;
 	std::printf("%s %-44s detectado %3d/200", ok ? "OK   " : "FALLA", name, detected);
 	if (detected) std::printf("  x%g a los %.1f s", value, when);
@@ -50,7 +50,7 @@ int main() {
 	run("motor va un fotograma atrasado", false, 1, [=](int i, auto&) { double now = i % 2 ? 0.05 : f60, before = i % 2 ? f60 : 0.05; return Frame{before, before, now}; });
 	run("cambio pequeno x0.95", false, 1, [=](int, auto&) { return Frame{f60 * 0.95, f60, f60}; });
 	// Con speedhack: siempre debe detectar
-	for (double s : {0.1, 0.25, 0.5, 0.8, 1.25, 1.5, 2.0, 5.0}) {
+	for (double s : {0.1, 0.25, 0.5, 0.73, 0.8, 1.25, 1.28, 1.5, 2.0, 2.67, 5.0}) {
 		char name[64];
 		std::snprintf(name, sizeof name, "speedhack x%g a 60 FPS", s);
 		run(name, true, s, [=](int, auto&) { return Frame{f60 * s, f60, f60}; });

@@ -555,11 +555,11 @@ jobs:
           # Texto propio
           cambiar("""if (g_noclip) {
           				if""", """if (g_speed > 0) {
-          				std::string tag = g_noclip ? fmt::format("Noclip+Speedhack x{:g}", g_speed) : fmt::format("Speedhack run x{:g}", g_speed);
-          				if (lvl->isPlatformer()) progress = tag;
+          				std::string tag = fmt::format("Speedhack run {:g}x", g_speed);
+          				if (g_noclip) progress = fmt::format("Speedhack: {:g}x | Deaths: {}", g_speed, g_deaths);
+          				else if (lvl->isPlatformer()) progress = tag;
           				else if (g_practice || g_startpos) progress = fmt::format("{}: {}% -> {}%", tag, g_from, objects);
           				else progress = fmt::format("{}: {}%", tag, objects);
-          				if (g_noclip) progress += fmt::format(" | Deaths: {}", g_deaths);
           			}
           			else if (g_noclip) {
           				if""")

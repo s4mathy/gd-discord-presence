@@ -39,8 +39,8 @@ class Detector {
 public:
 	void reset() { clearWindow(); m_streak = m_side = 0; m_value = 1; }
 
-	// Velocidad confirmada, redondeada a pasos de 0.05
-	double value() const { return std::round(m_value * 20) / 20; }
+	// Velocidad confirmada, con dos decimales
+	double value() const { return std::round(m_value * 100) / 100; }
 
 	bool suspicious() const { return m_streak > 0; }
 

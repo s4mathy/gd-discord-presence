@@ -99,14 +99,15 @@ El mod no busca ningún menú en concreto: compara el tiempo del juego con el re
 
 | Modo | Segunda línea |
 |---|---|
-| Normal | `Speedhack run x0.5: 52%` |
-| Práctica o StartPos | `Speedhack run x2: 35% -> 52%` |
-| Plataforma | `Speedhack run x0.5` |
-| Con noclip a la vez | `Noclip+Speedhack x0.5: 52% \| Deaths: 3` |
+| Normal | `Speedhack run 0.73x: 52%` |
+| Práctica o StartPos | `Speedhack run 2.67x: 35% -> 52%` |
+| Plataforma | `Speedhack run 1.28x` |
+| Con noclip a la vez | `Speedhack: 2.67x \| Deaths: 3` |
 
+- La velocidad se muestra con hasta dos decimales.
 - Tarda alrededor de **1,5 segundos** en confirmarlo. Un uso más breve que eso puede no detectarse.
 - El intento queda marcado hasta que se reinicie y **no actualiza ningún Best** del mod. El récord guardado por el juego no se modifica.
-- Para no dar falsas alarmas se ignoran las pausas, las cargas y los tirones, y solo cuentan cambios mayores de un 15% (por ejemplo, x0.95 no se detecta).
+- Para no dar falsas alarmas se ignoran las pausas, las cargas y los tirones, y solo cuentan cambios mayores de un 15% (por ejemplo, 0.95x no se detecta).
 - Las funciones que frenan el juego de otra forma (frame stepper, lock delta) pueden marcarse o no, según cómo lo hagan.
 - Probado con simulaciones; todavía no confirmado dentro del juego.
 
