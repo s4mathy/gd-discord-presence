@@ -12,11 +12,9 @@ namespace speed {
 
 constexpr double WINDOW = 0.5;    // segundos reales que se promedian
 constexpr int NEEDED = 3;         // ventanas seguidas para confirmar
-// De 0.90x a 1.10x (incluidos) no se marca; desde 0.89x y 1.11x si
-constexpr double FAST = 1.105;
-constexpr double SLOW = 0.895;
-// Si solo el reloj nota que va rapido (el motor no), se exige una diferencia mayor
-constexpr double FAST_CLOCK_ONLY = 1.15;
+// De 0.85x a 1.15x (incluidos) no se marca; desde 0.84x y 1.16x si
+constexpr double FAST = 1.155;
+constexpr double SLOW = 0.845;
 constexpr double MAX_GAP = 0.25;  // pausas, cargas y tirones grandes se ignoran
 
 enum class Result { Waiting, Clean, Suspect, Confirmed };
@@ -34,7 +32,7 @@ class Detector {
 		double byEngine = m_raw > 0 ? m_game / m_raw : 1;
 		bool engine = byEngine > FAST || byEngine < SLOW;
 		value = engine ? byEngine : byClock;
-		if ((byClock > FAST && byEngine > FAST) || byClock > FAST_CLOCK_ONLY) return 1;
+		if (byClock > FAST) return 1;
 		if (byClock < SLOW && byEngine < SLOW) return -1;
 		return 0;
 	}

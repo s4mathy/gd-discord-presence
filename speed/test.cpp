@@ -48,13 +48,13 @@ int main() {
 	run("tirones frecuentes y pausas", false, 1, [=](int i, auto&) { double x = i % 47 == 0 ? 0.2 : i % 301 == 0 ? 3.0 : f60; return Frame{x, x, x}; });
 	run("motor con tiempo fijo y lag a 30 FPS", false, 1, [=](int, auto&) { return Frame{f60, f60, 1.0 / 30}; });
 	run("motor va un fotograma atrasado", false, 1, [=](int i, auto&) { double now = i % 2 ? 0.05 : f60, before = i % 2 ? f60 : 0.05; return Frame{before, before, now}; });
-	for (double s : {0.9, 0.92, 0.95, 1.05, 1.08, 1.1}) {
+	for (double s : {0.85, 0.88, 0.9, 0.95, 1.05, 1.1, 1.12, 1.15}) {
 		char name[64];
 		std::snprintf(name, sizeof name, "cambio pequeno x%g", s);
 		run(name, false, 1, [=](int, auto& r) { double x = uni(r, 1.0 / 120, 0.05); return Frame{x * s, x, x}; });
 	}
 	// Con speedhack: siempre debe detectar
-	for (double s : {0.1, 0.25, 0.5, 0.73, 0.8, 0.88, 0.89, 1.11, 1.12, 1.25, 1.28, 1.5, 2.0, 2.67, 5.0}) {
+	for (double s : {0.1, 0.25, 0.5, 0.73, 0.8, 0.84, 1.16, 1.25, 1.28, 1.5, 2.0, 2.67, 5.0}) {
 		char name[64];
 		std::snprintf(name, sizeof name, "speedhack x%g a 60 FPS", s);
 		run(name, true, s, [=](int, auto&) { return Frame{f60 * s, f60, f60}; });

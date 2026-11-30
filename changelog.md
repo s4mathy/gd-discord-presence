@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.3
+- Speedhack: vuelve el margen anterior, de 0.85x a 1.15x no se marca
+- La velocidad se sigue mostrando con decimales
+
 ## v1.1.2
 - Soporte para GD 2.2091 (Geode 6.1.0) ademas de 2.2081, con las mismas funciones
 - El aviso de actualizacion indica que archivo descargar
