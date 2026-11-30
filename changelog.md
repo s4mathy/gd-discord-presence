@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.24
+- El speedhack ahora se detecta desde 0.90x hacia abajo y desde 1.10x hacia arriba
+
 ## v1.0.23
 - La velocidad del speedhack se muestra con dos decimales (2.67x, 1.28x, 0.73x)
 - Speedhack con noclip: texto corto "Speedhack: 2.67x | Deaths: N"

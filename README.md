@@ -107,7 +107,7 @@ El mod no busca ningún menú en concreto: compara el tiempo del juego con el re
 - La velocidad se muestra con hasta dos decimales.
 - Tarda alrededor de **1,5 segundos** en confirmarlo. Un uso más breve que eso puede no detectarse.
 - El intento queda marcado hasta que se reinicie y **no actualiza ningún Best** del mod. El récord guardado por el juego no se modifica.
-- Para no dar falsas alarmas se ignoran las pausas, las cargas y los tirones, y solo cuentan cambios mayores de un 15% (por ejemplo, 0.95x no se detecta).
+- Para no dar falsas alarmas se ignoran las pausas, las cargas y los tirones, y solo se marca desde **0.90x hacia abajo** y desde **1.10x hacia arriba** (entre 0.91x y 1.09x no se marca).
 - Las funciones que frenan el juego de otra forma (frame stepper, lock delta) pueden marcarse o no, según cómo lo hagan.
 - Probado con simulaciones; todavía no confirmado dentro del juego.
 
