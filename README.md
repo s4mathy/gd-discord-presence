@@ -1,13 +1,16 @@
 # gd-discord-presence
 
 Muestra en tu perfil de Discord el nivel de Geometry Dash que estás jugando, tu progreso y un icono de dificultad.
-Para **Geometry Dash 2.2081** en **Android** y **Windows**.
+Para **Geometry Dash 2.2081 y 2.2091** en **Android** y **Windows**, con las mismas funciones.
+
+> El soporte para 2.2091 compila, pero todavía no está probado dentro del juego.
 
 ## Descargas
 
 | Archivo | Dónde | Para qué |
 |---|---|---|
-| `gd-discord-presence.geode` | [Última release](https://github.com/s4mathy/gd-discord-presence/releases/latest) | El mod (Android y Windows) |
+| `gd-discord-presence-2.2081.geode` | [Última release](https://github.com/s4mathy/gd-discord-presence/releases/latest) | El mod para GD 2.2081, con Geode 5 (Android y Windows) |
+| `gd-discord-presence-2.2091.geode` | [Última release](https://github.com/s4mathy/gd-discord-presence/releases/latest) | El mod para GD 2.2091, con Geode 6.1.0 o posterior (Android y Windows) |
 | `app-auxiliar.apk` | [Última release](https://github.com/s4mathy/gd-discord-presence/releases/latest) | App auxiliar (solo Android) |
 
 > Usa el `app-auxiliar.apk` de la v1.0.15 o posterior. El de releases anteriores es una versión antigua.
@@ -18,7 +21,7 @@ Para **Geometry Dash 2.2081** en **Android** y **Windows**.
 
 1. Instala [Geode](https://geode-sdk.org) y ten la app de Discord con tu sesión iniciada.
 2. Instala `app-auxiliar.apk`. Si tenías la app auxiliar antigua, desinstálala antes.
-3. Abre Geometry Dash desde Geode, entra en Geode y usa **Install from file** con el `.geode`. Reinicia el juego.
+3. Abre Geometry Dash desde Geode, entra en Geode y usa **Install from file** con el `.geode` de tu versión de GD. Reinicia el juego.
 4. En **Ajustes → Aplicaciones**, para **Discord** y para **GD Discord RPC**:
    - Quita las restricciones de batería.
    - En Xiaomi, Redmi o POCO, activa además **Inicio automático**.
@@ -36,9 +39,9 @@ Para apagarlo, vuelve a la app y pulsa **Stop presence**.
 
 > La versión de Windows compila, pero todavía no está probada.
 
-1. Comprueba que tu Geometry Dash sea la versión **2.2081**.
+1. Mira si tu Geometry Dash es la versión **2.2081** o **2.2091**.
 2. Instala [Geode](https://geode-sdk.org) para Windows.
-3. Entra en Geode dentro del juego, usa **Install from file** con el `.geode` y reinicia.
+3. Entra en Geode dentro del juego, usa **Install from file** con el `.geode` de tu versión de GD y reinicia.
 4. Abre Discord **de escritorio** (la web no sirve), permite compartir tu actividad y luego abre el juego.
 
 En PC no necesitas el APK ni ninguna app auxiliar.
@@ -145,12 +148,12 @@ El mod no busca ningún menú en concreto: compara el tiempo del juego con el re
 
 ## Actualizaciones
 
-Desde la v1.0.15, el juego avisa al llegar al menú si hay una release más nueva. **Descargar** abre la página; instala el nuevo `.geode` con **Install from file**.
+Desde la v1.0.15, el juego avisa al llegar al menú si hay una release más nueva. **Descargar** abre la página; instala el nuevo `.geode` de tu versión de GD con **Install from file**.
 Los cambios de cada versión están en [changelog.md](changelog.md) y dentro de Geode.
 
 ## Compilar
 
-**Actions → Compilar mod → Run workflow.** Publica una release nueva. Antes, añade su entrada en `changelog.md`.
+**Actions → Compilar mod → Run workflow.** Compila las dos versiones de GD con el mismo código y publica una release nueva. Antes, añade su entrada en `changelog.md`.
 
 ## Créditos y licencia
 
