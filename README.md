@@ -43,22 +43,81 @@ Para apagarlo, vuelve a la app y pulsa **Stop presence**.
 
 En PC no necesitas el APK ni ninguna app auxiliar.
 
-## Qué se muestra
+## Todo lo que hace el mod
 
-Primera línea: `Nombre del nivel (ID)`
+### Qué sale en tu perfil
+
+La actividad se llama **Geometry Dash** e incluye el tiempo transcurrido desde que se conectó.
+
+| Dónde estás | Primera línea | Segunda línea |
+|---|---|---|
+| Menús | `Menu principal` | `Browsing Menus` |
+| Editor | Nombre del nivel | `In Editor (1500 objects)` |
+| Nivel | `Nombre del nivel (ID)` | Tu progreso (tabla siguiente) |
+| Nivel sin ID (propio, sin subir) | `Nombre del nivel - Playtesting` | Tu progreso |
+
+No se muestra el creador del nivel. En el editor, la cantidad de objetos se actualiza cada 30 segundos.
+
+### Progreso según el modo
 
 | Modo | Segunda línea |
 |---|---|
 | Normal | `Actual: 52% \| Best 0%: 80%` |
+| Normal, nivel ya pasado | `Actual: 52% \| Best 0%: GG!` |
 | StartPos | `StartPos: 60% -> 74% \| Best StartPos: 91%` |
 | Práctica | `Practica: 35% -> 52% \| Best CheckP: 61%` |
+| Práctica con StartPos | `CheckP+SP: 60% -> 74% \| Best C+SP: 91%` |
 | Plataforma | `Modo plataforma` |
-| Noclip | `Noclip run: 52% \| Deaths: 3` |
 
-Si ya pasaste el nivel desde 0%, en modo normal se muestra `Best 0%: GG!`.
-El Best de StartPos o checkpoint se reinicia al salir del nivel.
-El noclip se detecta la primera vez que algo te habria matado. Ese intento no actualiza los Best que muestra el mod; el record guardado por el juego no se modifica.
-En la vista pequeña del perfil, Discord puede cortar las líneas largas con "…".
+- `35% -> 52%` significa: el intento empezó en 35% y va por 52%.
+- **Best 0%** es tu récord empezando desde el principio.
+- **Best StartPos / CheckP / C+SP** es lo más lejos que llegaste desde ese mismo punto de inicio. Cada punto lleva el suyo y se reinicia al salir del nivel.
+
+### Icono de dificultad
+
+Debajo del icono del juego aparece la cara de dificultad del nivel; su nombre se ve al tocarla o pasar el cursor por encima:
+Auto, Easy, Normal, Hard, Harder, Insane, Demon, Easy Demon, Medium Demon, Hard Demon, Insane Demon, Extreme Demon o Unrated.
+
+### Noclip
+
+La primera vez que algo te habría matado y sigues vivo, el mod pasa a modo noclip hasta que se reinicie el intento:
+
+| Modo | Segunda línea |
+|---|---|
+| Normal | `Noclip run: 52% \| Deaths: 3` |
+| Práctica o StartPos | `Noclip run: 35% -> 52% \| Deaths: 3` |
+| Plataforma | `Noclip run \| Deaths: 3` |
+
+- **Deaths** cuenta los choques que te habrían matado en ese intento.
+- El noclip no actualiza ningún Best del mod. En un nivel donde usaste noclip, el mod guarda su propio Best 0% limpio.
+- El récord guardado **por el juego** no se modifica. Para protegerlo, activa el Safe Mode de tu menú de hacks.
+- Todavía no está confirmado dentro del juego con cada menú de hacks (Mega Hack, QOLMod, Eclipse, GDH).
+
+### Cada cuánto se actualiza
+
+- Al jugar, el mod revisa el progreso cada **1 segundo**.
+- En Windows envía a Discord como máximo una vez cada 4 segundos.
+- Discord puede tardar un poco más en mostrar el cambio.
+- Si la app auxiliar (Android) o Discord (Windows) aún no están listos, el mod los vuelve a buscar cada 3 segundos en el menú principal.
+
+### Avisos y versiones
+
+- Una vez por sesión, al llegar al menú, comprueba si hay una release más nueva. Si la hay, muestra el aviso **Nueva version** con **Luego** o **Descargar**. No se instala solo.
+- Geode muestra la versión actual del mod y los cambios de cada versión.
+
+### Ajustes dentro de Geode
+
+| Ajuste | Qué hace |
+|---|---|
+| Menu status | Cambia el texto de los menús |
+| Editor status | Cambia el texto del editor; `{objects}` se sustituye por la cantidad de objetos |
+| Level status | Ya no tiene efecto |
+| Helper app → Show install prompt | Android: ofrece instalar la app auxiliar. PC: solo avisa de que no hace falta |
+
+### Para tener en cuenta
+
+- En la vista pequeña del perfil, Discord puede cortar las líneas largas con "…". Al abrir el perfil se ven completas.
+- En Android, la actividad puede tardar un poco en desaparecer después de cerrar el juego. En Windows se borra al cerrarlo.
 
 ## Si algo falla
 
