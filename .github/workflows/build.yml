@@ -663,6 +663,26 @@ jobs:
           j["gd"] = {"android": os.environ["GD"], "win": os.environ["GD"]}
           m.write_text(json.dumps(j, indent=4), encoding="utf-8")
 
+          # Diferencias de API entre las dos versiones (el resto del codigo es identico)
+          p = Path("src/main.cpp")
+          s = p.read_text(encoding="utf-8")
+
+          def segun_version(viejo, nuevo_2091):
+              global s
+              assert s.count(viejo) == 1, "No se encontro: " + viejo
+              linea = s[s.rfind("\n", 0, s.index(viejo)) + 1 : s.index("\n", s.index(viejo))]
+              s = s.replace(linea, "#if GEODE_COMP_GD_VERSION >= 22091\n" + linea.replace(viejo, nuevo_2091)
+                            + "\n#else\n" + linea + "\n#endif")
+
+          # 2.2091 quito el parametro useReplay de PlayLayer::init
+          segun_version("bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {",
+                        "bool init(GJGameLevel* level, bool dontCreateObjects) {")
+          segun_version("PlayLayer::init(level, useReplay, dontCreateObjects)",
+                        "PlayLayer::init(level, dontCreateObjects)")
+          # Geode 6 usa asp::Duration
+          segun_version("std::chrono::seconds(10)", "asp::Duration::fromSecs(10)")
+          p.write_text(s, encoding="utf-8")
+
       - uses: geode-sdk/build-geode-mod@main
         id: build
         with:
