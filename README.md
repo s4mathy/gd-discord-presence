@@ -131,6 +131,18 @@ El juego normal hace 240 pasos de física por segundo. Si hace más (desde unos 
 - Se mide lo que el juego hace de verdad: con algunos mod menus el número puede no coincidir exactamente con el que escribiste.
 - Probado con simulaciones; todavía no confirmado dentro del juego.
 
+### Botón en el menú de pausa
+
+Arriba a la izquierda aparece el botón **Discord**:
+
+| Opción | Qué hace |
+|---|---|
+| Mandar estados a Discord (activada) | Si la desactivas, el mod no manda nada a Discord |
+| Mostrar longitud del nivel en vez de ID | Muestra `Nombre (0:35 / 1:20)`: lo que llevas y la duración del nivel. En plataforma, solo el tiempo |
+| No presionar | Mejor no |
+
+Las dos opciones se guardan. En Android, al desactivar los estados la app auxiliar se detiene: para volver a activarlos, además de marcar la opción, abre la app y pulsa **Start Presence**.
+
 ### Cada cuánto se actualiza
 
 - Al jugar, el mod revisa el progreso cada **1 segundo**.

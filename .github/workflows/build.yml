@@ -758,6 +758,176 @@ jobs:
           """)
           p.write_text(s, encoding="utf-8")
 
+      - name: Menu de pausa con opciones de Discord
+        shell: python
+        run: |
+          from pathlib import Path
+          p = Path("src/main.cpp")
+          s = p.read_text(encoding="utf-8")
+
+          def cambiar(viejo, nuevo, veces=1):
+              global s
+              assert s.count(viejo) == veces, "No se encontro: " + viejo
+              s = s.replace(viejo, nuevo)
+
+          cambiar("#include <Geode/modify/MenuLayer.hpp>\n", """#include <Geode/modify/MenuLayer.hpp>
+          #include <Geode/modify/PauseLayer.hpp>
+          #include <Geode/binding/CCMenuItemToggler.hpp>
+          #include <Geode/ui/Notification.hpp>
+          """)
+
+          # Opciones guardadas y tiempo del nivel
+          cambiar("class Rpc {\n", """static bool sendsStatus() {
+          	return Mod::get()->getSavedValue<bool>("send-status", true);
+          }
+
+          static bool showsTime() {
+          	return Mod::get()->getSavedValue<bool>("show-level-time", false);
+          }
+
+          static std::string clockText(double seconds) {
+          	int total = static_cast<int>(std::max(0.0, seconds));
+          	return fmt::format("{}:{:02d}", total / 60, total % 60);
+          }
+
+          // "lo que llevas / duracion del nivel"; en plataforma no hay duracion fija
+          static std::string levelTimeText(PlayLayer* play) {
+          	auto lvl = play->m_level;
+          	if (lvl->isPlatformer()) return clockText(play->m_gameState.m_levelTime);
+          	double total = 0, current = 0;
+          	if (lvl->m_timestamp > 0) {
+          		// Niveles 2.2: duracion guardada en pasos de 1/240 s
+          		total = lvl->m_timestamp / 240.0;
+          		current = total * play->getCurrentPercent() / 100.0;
+          	}
+          	else {
+          		total = play->timeForPos({play->m_levelLength, 0.f}, 0, 0, false, 0);
+          		if (play->m_player1) current = play->timeForPos(play->m_player1->getPosition(), 0, 0, false, 0);
+          	}
+          	if (total <= 0) return clockText(play->m_gameState.m_levelTime);
+          	if (play->m_hasCompletedLevel) current = total;
+          	return fmt::format("{} / {}", clockText(std::min(current, total)), clockText(total));
+          }
+
+          class Rpc {
+          """)
+
+          cambiar("""	void resend() {
+          		if (!m_last.empty()) apphelper::send(m_last);
+          	}""", """	void resend() {
+          		if (sendsStatus() && !m_last.empty()) apphelper::send(m_last);
+          	}
+
+          	// Al apagar se cierra la conexion, para que Discord no muestre nada
+          	void setSending(bool enabled) {
+          		Mod::get()->setSavedValue("send-status", enabled);
+          		if (!m_started) return;
+          		if (!enabled) apphelper::stop();
+          		else {
+          			resend();
+          #ifdef GEODE_IS_ANDROID
+          			Notification::create("Abre la app auxiliar y pulsa Start Presence", NotificationIcon::Info, 4.f)->show();
+          #endif
+          		}
+          	}""")
+
+          cambiar("""			esc(name), esc(st), esc(details), m_start, esc(icon), esc(iconText)
+          		);
+          		apphelper::send(m_last);""", """			esc(name), esc(st), esc(details), m_start, esc(icon), esc(iconText)
+          		);
+          		if (sendsStatus()) apphelper::send(m_last);""")
+
+          cambiar("""			if (id == 0) details = fmt::format("{} - Playtesting", std::string(lvl->m_levelName));""",
+                  """			auto play = PlayLayer::get();
+          			if (showsTime() && play && play->m_level == lvl)
+          				details = fmt::format("{} ({})", std::string(lvl->m_levelName), levelTimeText(play));
+          			else if (id == 0) details = fmt::format("{} - Playtesting", std::string(lvl->m_levelName));""")
+
+          # Ventana y boton en la pausa
+          cambiar("class $modify(RpcEditorLayer, LevelEditorLayer) {", """class RpcOptionsPopup : public Popup {
+          	// Actualizar Discord al momento: el nivel esta en pausa
+          	static void refreshLevel() {
+          		if (auto play = PlayLayer::get()) Rpc::get().update(RpcState::Level, play->m_level, play->getCurrentPercentInt());
+          	}
+
+          	void addOption(char const* text, bool on, SEL_MenuHandler handler, float y) {
+          		auto toggle = CCMenuItemToggler::createWithStandardSprites(this, handler, .7f);
+          		toggle->toggle(on);
+          		toggle->setPosition({30.f, y});
+          		m_buttonMenu->addChild(toggle);
+
+          		auto label = CCLabelBMFont::create(text, "bigFont.fnt");
+          		label->setAnchorPoint({0.f, .5f});
+          		label->setPosition({52.f, y});
+          		label->limitLabelWidth(270.f, .45f, .1f);
+          		m_mainLayer->addChild(label);
+          	}
+
+          	// isToggled() todavia tiene el valor anterior al toque
+          	void onSend(CCObject* sender) {
+          		Rpc::get().setSending(!static_cast<CCMenuItemToggler*>(sender)->isToggled());
+          		refreshLevel();
+          	}
+
+          	void onTime(CCObject* sender) {
+          		Mod::get()->setSavedValue("show-level-time", !static_cast<CCMenuItemToggler*>(sender)->isToggled());
+          		refreshLevel();
+          	}
+
+          	void onForbidden(CCObject*) {
+          		FLAlertLayer::create("Discord", "Sabia que lo harias", "OK")->show();
+          	}
+
+          	bool init() {
+          		if (!Popup::init(340.f, 200.f)) return false;
+          		this->setTitle("Opciones de Discord");
+          		this->addOption("Mandar estados a Discord", sendsStatus(), menu_selector(RpcOptionsPopup::onSend), 135.f);
+          		this->addOption("Mostrar longitud del nivel en vez de ID", showsTime(), menu_selector(RpcOptionsPopup::onTime), 95.f);
+
+          		auto red = CCMenuItemSpriteExtra::create(
+          			ButtonSprite::create("No presionar", "goldFont.fnt", "GJ_button_06.png", .8f),
+          			this, menu_selector(RpcOptionsPopup::onForbidden)
+          		);
+          		red->setPosition({170.f, 40.f});
+          		m_buttonMenu->addChild(red);
+          		return true;
+          	}
+
+          public:
+          	static RpcOptionsPopup* create() {
+          		auto popup = new RpcOptionsPopup();
+          		if (popup->init()) {
+          			popup->autorelease();
+          			return popup;
+          		}
+          		delete popup;
+          		return nullptr;
+          	}
+          };
+
+          class $modify(RpcPauseLayer, PauseLayer) {
+          	void onDiscordOptions(CCObject*) {
+          		RpcOptionsPopup::create()->show();
+          	}
+
+          	void customSetup() {
+          		PauseLayer::customSetup();
+          		// Menu propio arriba a la izquierda, sin depender de otros mods
+          		auto sprite = ButtonSprite::create("Discord", "goldFont.fnt", "GJ_button_01.png", .8f);
+          		sprite->setScale(.6f);
+          		auto button = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(RpcPauseLayer::onDiscordOptions));
+          		auto menu = CCMenu::create();
+          		menu->setID("discord-options-menu"_spr);
+          		menu->setPosition({0.f, 0.f});
+          		button->setPosition({45.f, CCDirector::sharedDirector()->getWinSize().height - 22.f});
+          		menu->addChild(button);
+          		this->addChild(menu, 20);
+          	}
+          };
+
+          class $modify(RpcEditorLayer, LevelEditorLayer) {""")
+          p.write_text(s, encoding="utf-8")
+
       - name: Incluir la app auxiliar nueva
         shell: bash
         env:

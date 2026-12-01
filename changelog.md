@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.6
+- Boton Discord en el menu de pausa
+- Opcion para mandar o no estados a Discord
+- Opcion para mostrar el tiempo y la duracion del nivel en vez de la ID
+- Boton rojo: No presionar
+
 ## v1.1.5
 - Cada release nueva muestra en GitHub lo que se agrego
 - El aviso de actualizacion dice que trae la version nueva
