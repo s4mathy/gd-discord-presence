@@ -824,6 +824,8 @@ jobs:
           target: ${{ matrix.target }}
           bindings-ref: ${{ matrix.bindings }}
           configure-args: -DSKIP_BUILDING_CODEGEN=OFF
+          # sccache solo acelera; su descarga falla y tumba la compilacion
+          ccache-variant: ""
 
       - uses: actions/upload-artifact@v5
         with:
