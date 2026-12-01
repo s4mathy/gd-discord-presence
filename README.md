@@ -170,7 +170,7 @@ Los cambios de cada versión están en [changelog.md](changelog.md) y dentro de 
 
 ## Compilar
 
-**Actions → Compilar mod → Run workflow.** Compila las dos versiones de GD con el mismo código y publica una release nueva. Antes, añade su entrada en `changelog.md`.
+**Actions → Compilar mod → Run workflow.** Compila las dos versiones de GD con el mismo código y publica una release nueva (desmarca **Publicar la release** para solo compilar). La versión y las novedades salen de la primera entrada de `changelog.md`, así que cada release necesita una entrada nueva. Antes, añade su entrada en `changelog.md`.
 
 ## Créditos y licencia
 

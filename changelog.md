@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.5
+- Cada release nueva muestra en GitHub lo que se agrego
+- El aviso de actualizacion dice que trae la version nueva
+
 ## v1.1.4
 - Deteccion de TPS / physics bypass por encima de 240 (sin contar para Best)
 - Corregido: un TPS bypass ya no deberia verse como speedhack
@@ -55,6 +59,12 @@
 ## v1.0.13
 - En practica y StartPos: desde donde empezaste, por donde vas y el Best de ese punto
 - Vuelven los textos completos
+
+## v1.0.12
+- El checkpoint se escribe CHEP
+
+## v1.0.11
+- El checkpoint se escribe CHECKP
 
 ## v1.0.10
 - Prueba de textos cortos

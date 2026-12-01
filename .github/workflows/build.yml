@@ -4,6 +4,11 @@ name: Compilar mod
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publicar la release (desmarcar para solo compilar)"
+        type: boolean
+        default: true
 
 jobs:
   build:
@@ -332,12 +337,13 @@ jobs:
       - name: Version, changelog y aviso de actualizacion
         shell: python
         run: |
-          import json, os, shutil
+          import json, re, shutil
           from pathlib import Path
           m = Path("mod.json")
           j = json.loads(m.read_text(encoding="utf-8"))
-          # La serie 1.1 empieza en la compilacion 25 (v1.1.0)
-          j["version"] = f"1.1.{int(os.environ['GITHUB_RUN_NUMBER']) - 25}"
+          # La version es la primera entrada del changelog
+          log = Path("_extra/changelog.md").read_text(encoding="utf-8")
+          j["version"] = re.search(r"^## v(\S+)", log, re.M).group(1)
           m.write_text(json.dumps(j, indent=4), encoding="utf-8")
           shutil.copyfile("_extra/changelog.md", "changelog.md")
 
@@ -367,14 +373,23 @@ jobs:
           			auto tag = json.unwrap()["tag_name"].asString().unwrapOr("");
           			auto latest = VersionInfo::parse(tag);
           			if (!latest || !(latest.unwrap() > Mod::get()->getVersion())) return;
-          			geode::createQuickPopup(
+          			// Las novedades van en las notas de la release, entre "## Novedades" y "---"
+          			auto notas = json.unwrap()["body"].asString().unwrapOr("");
+          			auto inicio = notas.find("## Novedades");
+          			if (inicio == std::string::npos) notas.clear();
+          			else {
+          				auto fin = notas.find("\\n---", inicio);
+          				notas = notas.substr(inicio, fin == std::string::npos ? std::string::npos : fin - inicio);
+          			}
+          			MDPopup::create(
           				"Nueva version",
-          				fmt::format("Hay una version nueva del mod: <cg>{}</c>. Tienes la {}.\\nDescarga el .geode de <cy>{}</c>.", tag, Mod::get()->getVersion().toVString(), GEODE_GD_VERSION_STRING),
+          				fmt::format("Hay una version nueva del mod: **{}**. Tienes la {}.\\n\\n{}\\n\\nDescarga el .geode de **{}**.",
+          					tag, Mod::get()->getVersion().toVString(), notas, GEODE_GD_VERSION_STRING),
           				"Luego", "Descargar",
-          				[tag](auto, bool download) {
+          				[tag](bool download) {
           					if (download) web::openLinkInBrowser("https://github.com/${{ github.repository }}/releases/tag/" + tag);
           				}
-          			);
+          			)->show();
           		}
           	);
           }
@@ -383,6 +398,7 @@ jobs:
           cambiar("if (!MenuLayer::init()) return false;", "if (!MenuLayer::init()) return false;\n		checkForUpdate();")
           cambiar("#include <Geode/modify/MenuLayer.hpp>", """#include <Geode/modify/MenuLayer.hpp>
           #include <Geode/ui/Popup.hpp>
+          #include <Geode/ui/MDPopup.hpp>
           #include <Geode/utils/async.hpp>
           #include <Geode/utils/web.hpp>""")
           p.write_text(s, encoding="utf-8")
@@ -850,14 +866,37 @@ jobs:
           name: mod-geometry-dash
           path: release
 
+      - uses: actions/checkout@v5
+        with:
+          path: _repo
+          sparse-checkout: changelog.md
+          sparse-checkout-cone-mode: false
+
+      - name: Notas de la release
+        shell: python
+        run: |
+          import os, re
+          log = open("_repo/changelog.md", encoding="utf-8").read()
+          version, novedades = re.search(r"^## (v\S+)\n(.*?)(?=^## |\Z)", log, re.M | re.S).groups()
+          assert novedades.strip(), "La entrada del changelog esta vacia"
+          notas = ("## Novedades\n" + novedades.strip() + "\n\n---\n\n"
+                   "Elige el .geode de tu version de Geometry Dash: -2.2081 (Geode 5) o -2.2091 (Geode 6.1.0 o posterior). "
+                   "Cada uno sirve para Windows y Android. El APK es solo para Android. "
+                   "Basado en Discord RPC Mobile de MalikHw47 (GPL-3.0): "
+                   "https://github.com/MalikHw/Dihcord/tree/a79422d5d40d6c29d0a63edb2fbe43c86d324814\n")
+          open("notas.md", "w", encoding="utf-8").write(notas)
+          open(os.environ["GITHUB_ENV"], "a").write("VERSION=" + version + "\n")
+          print(version)
+          print(notas)
+
       - name: Publicar en Releases
+        if: ${{ inputs.publish }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="v1.1.$(( ${{ github.run_number }} - 25 ))"
           gh release download diagnostico-3 --repo "${{ github.repository }}" --pattern app-auxiliar-nueva.apk --output release/app-auxiliar.apk
           echo "8bba1e5ee554127f0cc17cc160bc0d1ccbf0e45ae26e1346128d393e4a16c739  release/app-auxiliar.apk" | sha256sum -c
           gh release create "$VERSION" release/* \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --title "Mod para GD 2.2081 y 2.2091 ($VERSION)" \
-            --notes "Elige el .geode de tu version de Geometry Dash: -2.2081 (Geode 5) o -2.2091 (Geode 6.1.0 o posterior). Cada uno sirve para Windows y Android. El APK es solo para Android. Basado en Discord RPC Mobile de MalikHw47 (GPL-3.0): https://github.com/MalikHw/Dihcord/tree/a79422d5d40d6c29d0a63edb2fbe43c86d324814"
+            --notes-file notas.md
