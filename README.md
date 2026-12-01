@@ -133,7 +133,7 @@ El juego normal hace 240 pasos de física por segundo. Si hace más (desde unos 
 
 ### Botón en el menú de pausa
 
-Arriba a la izquierda aparece el botón **Discord**:
+En la columna de botones de la derecha aparece un botón circular con el icono de Discord:
 
 | Opción | Qué hace |
 |---|---|

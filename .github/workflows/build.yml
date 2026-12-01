@@ -773,6 +773,7 @@ jobs:
           cambiar("#include <Geode/modify/MenuLayer.hpp>\n", """#include <Geode/modify/MenuLayer.hpp>
           #include <Geode/modify/PauseLayer.hpp>
           #include <Geode/binding/CCMenuItemToggler.hpp>
+          #include <Geode/ui/BasedButtonSprite.hpp>
           #include <Geode/ui/Notification.hpp>
           """)
 
@@ -910,16 +911,44 @@ jobs:
           		RpcOptionsPopup::create()->show();
           	}
 
+          	// Despues de Node IDs, para que las columnas de botones ya tengan nombre
+          	static void onModify(auto& self) {
+          		(void) self.setHookPriorityAfterPost("PauseLayer::customSetup", "geode.node-ids");
+          	}
+
           	void customSetup() {
           		PauseLayer::customSetup();
-          		// Menu propio arriba a la izquierda, sin depender de otros mods
-          		auto sprite = ButtonSprite::create("Discord", "goldFont.fnt", "GJ_button_01.png", .8f);
-          		sprite->setScale(.6f);
+          		// El icono de Discord es el que ya trae el juego
+          		CCNode* sprite = CircleButtonSprite::createWithSpriteFrameName("gj_discordIcon_001.png", 1.f);
+          		if (!sprite) sprite = ButtonSprite::create("RPC", "goldFont.fnt", "GJ_button_01.png", .8f);
+
+          		// Dentro de la columna derecha, que acomoda los botones sin encimarlos
+          		auto column = this->getChildByID("right-button-menu");
+          		float size = 32.f;
+          		if (column) {
+          			// Mismo tamano que los botones que ya estan
+          			for (auto child : column->getChildrenExt()) {
+          				float width = child->getScaledContentSize().width;
+          				if (child->isVisible() && width >= 20.f && width <= 50.f) {
+          					size = width;
+          					break;
+          				}
+          			}
+          		}
+          		sprite->setScale(size / sprite->getContentSize().width);
           		auto button = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(RpcPauseLayer::onDiscordOptions));
+          		button->setID("discord-options-button"_spr);
+
+          		if (column) {
+          			column->addChild(button);
+          			column->updateLayout();
+          			return;
+          		}
+          		// Sin Node IDs: esquina inferior izquierda
           		auto menu = CCMenu::create();
           		menu->setID("discord-options-menu"_spr);
           		menu->setPosition({0.f, 0.f});
-          		button->setPosition({45.f, CCDirector::sharedDirector()->getWinSize().height - 22.f});
+          		button->setPosition({28.f, 28.f});
           		menu->addChild(button);
           		this->addChild(menu, 20);
           	}

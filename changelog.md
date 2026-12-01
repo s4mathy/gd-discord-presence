@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.7
+- El boton de Discord ahora es un circulo con icono, como los demas
+- Va en la columna derecha de la pausa para no tapar botones de otros mods
+
 ## v1.1.6
 - Boton Discord en el menu de pausa
 - Opcion para mandar o no estados a Discord
