@@ -771,31 +771,31 @@ jobs:
               s = s.replace(viejo, nuevo)
 
           # Se guarda por nivel y por porcentaje, y se mantiene al cerrar el juego
-          cambiar("static void commitPending(GJGameLevel* lvl) {", """// Texto del ultimo intento limpio: "Murio 62% x2" o "Completado x3"
-          static std::string g_lastText;
-
-          static int bumpCount(const std::string& key) {
-          	int n = Mod::get()->getSavedValue<int>(key, 0) + 1;
-          	Mod::get()->setSavedValue<int>(key, n);
-          	return n;
+          cambiar("static void commitPending(GJGameLevel* lvl) {", """static std::string countKey(int id, int percent) {
+          	return percent >= 100 ? fmt::format("wins-{}", id) : fmt::format("deaths-{}-{}", id, percent);
           }
 
           static void countAttempt(GJGameLevel* lvl, int percent) {
           	int id = lvl->m_levelID.value();
           	if (id <= 0 || lvl->isPlatformer()) return;
-          	if (percent >= 100) g_lastText = fmt::format("Completado x{}", bumpCount(fmt::format("wins-{}", id)));
-          	else g_lastText = fmt::format("Murio {}% x{}", percent, bumpCount(fmt::format("deaths-{}-{}", id, percent)));
+          	auto key = countKey(id, percent);
+          	Mod::get()->setSavedValue<int>(key, Mod::get()->getSavedValue<int>(key, 0) + 1);
+          }
+
+          // " x2" para el Best 0% mostrado (vacio si todavia no hay conteo)
+          static std::string bestCount(GJGameLevel* lvl, int percent) {
+          	int id = lvl->m_levelID.value();
+          	if (id <= 0 || lvl->isPlatformer()) return "";
+          	int n = Mod::get()->getSavedValue<int>(countKey(id, percent), 0);
+          	return n > 0 ? fmt::format(" x{}", n) : "";
           }
 
           static void commitPending(GJGameLevel* lvl) {""")
           cambiar("else trackClean(lvl, g_pending);", "else { trackClean(lvl, g_pending); countAttempt(lvl, g_pending); }")
 
-          # Mostrarlo junto al progreso (solo en intentos desde 0%)
-          cambiar('fmt::format(" | Best 0%: {}%", shownBest(lvl));',
-                  'fmt::format(" | Best 0%: {}%", shownBest(lvl));\n\t\t\t\tif (!g_practice && !g_startpos && !g_lastText.empty()) progress += " | " + g_lastText;')
-
-          # Al cambiar de nivel se borra el ultimo texto (los conteos quedan guardados)
-          cambiar("\t\tg_cleanLevel = nullptr;\n", "\t\tg_cleanLevel = nullptr;\n\t\tg_lastText.clear();\n")
+          # Mostrarlo pegado al Best 0%
+          cambiar('std::string(" | Best 0%: GG!") : fmt::format(" | Best 0%: {}%", shownBest(lvl));',
+                  'std::string(" | Best 0%: GG!") + bestCount(lvl, 100) : fmt::format(" | Best 0%: {}%{}", shownBest(lvl), bestCount(lvl, shownBest(lvl)));')
           p.write_text(s, encoding="utf-8")
 
       - name: Menu de pausa con opciones de Discord

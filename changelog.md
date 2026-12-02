@@ -1,8 +1,8 @@
 # Changelog
 
 ## v1.1.8
-- Contador de intentos: si pierdes varias veces en el mismo % sale "Murio 62% x2"
-- Tambien cuenta las completaciones: "Completado x3"
+- Contador pegado al Best: "Best 0%: 62% x2" son las veces que perdiste justo en ese %
+- Al pasarte el nivel: "Best 0%: GG! x5" son las veces que lo completaste
 - Los conteos se guardan por nivel y no se borran al cerrar el juego
 - No suman las runs con noclip, speedhack o TPS bypass, ni practica ni StartPos
 
