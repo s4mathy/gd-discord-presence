@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.8
+- Contador de intentos: si pierdes varias veces en el mismo % sale "Murio 62% x2"
+- Tambien cuenta las completaciones: "Completado x3"
+- Los conteos se guardan por nivel y no se borran al cerrar el juego
+- No suman las runs con noclip, speedhack o TPS bypass, ni practica ni StartPos
+
 ## v1.1.7
 - El boton de Discord ahora es un circulo con icono, como los demas
 - Va en la columna derecha de la pausa para no tapar botones de otros mods

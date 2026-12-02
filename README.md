@@ -81,6 +81,13 @@ No se muestra el creador del nivel. En el editor, la cantidad de objetos se actu
 Debajo del icono del juego aparece la cara de dificultad del nivel; su nombre se ve al tocarla o pasar el cursor por encima:
 Auto, Easy, Normal, Hard, Harder, Insane, Demon, Easy Demon, Medium Demon, Hard Demon, Insane Demon, Extreme Demon o Unrated.
 
+### Contador de intentos
+Si pierdes varias veces en el mismo porcentaje, el estado lo cuenta: `Murió 62% x2`. Al pasarte el nivel sale `Completado x3`.
+
+- Los conteos se guardan por nivel y por porcentaje, y no se borran al cerrar el juego.
+- Solo cuentan los intentos desde 0%, sin noclip, speedhack ni TPS bypass.
+- Discord solo muestra un estado a la vez, así que se ve el último intento.
+
 ### Noclip
 
 La primera vez que algo te habría matado y sigues vivo, el mod pasa a modo noclip hasta que se reinicie el intento:
