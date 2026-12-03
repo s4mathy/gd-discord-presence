@@ -1007,7 +1007,7 @@ jobs:
         run: |
           import shutil
           from pathlib import Path
-          for f in ("deafen.cpp", "deafen.hpp", "keys.cpp", "remote.cpp"):
+          for f in ("deafen.cpp", "deafen.hpp", "keys.cpp"):
               shutil.copyfile("_deafen/deafen/" + f, "src/" + f)
           p = Path("src/main.cpp")
           s = p.read_text(encoding="utf-8")
@@ -1020,6 +1020,51 @@ jobs:
           cambiar('#include "helper.hpp"', '#include "helper.hpp"\n#include "deafen.hpp"')
 
           # Opciones dentro de la ventana de Discord de la pausa
+          cambiar("class RpcOptionsPopup : public Popup {", """class RemotePopup : public Popup {
+          	void onToggle(CCObject* sender) {
+          		deafen::setRemote(!static_cast<CCMenuItemToggler*>(sender)->isToggled());
+          	}
+
+          	void text(std::string const& value, char const* font, float scale, float y) {
+          		auto label = CCLabelBMFont::create(value.c_str(), font);
+          		label->limitLabelWidth(310.f, scale, .1f);
+          		label->setPosition({170.f, y});
+          		m_mainLayer->addChild(label);
+          	}
+
+          	bool init() {
+          		if (!Popup::init(340.f, 200.f)) return false;
+          		this->setTitle("Llamada en PC");
+          		auto toggle = CCMenuItemToggler::createWithStandardSprites(this, menu_selector(RemotePopup::onToggle), .7f);
+          		toggle->toggle(deafen::remote());
+          		toggle->setPosition({40.f, 140.f});
+          		m_buttonMenu->addChild(toggle);
+          		this->text("Mi llamada esta en la PC (web)", "bigFont.fnt", .4f, 140.f);
+          		this->text("Escribe este codigo en la extension. No lo compartas:", "chatFont.fnt", .7f, 100.f);
+          		this->text(deafen::code(), "bigFont.fnt", .65f, 70.f);
+          		this->text("La senal viaja por ntfy.sh", "chatFont.fnt", .6f, 30.f);
+          		return true;
+          	}
+
+          public:
+          	static RemotePopup* create() {
+          		auto popup = new RemotePopup();
+          		if (popup->init()) {
+          			popup->autorelease();
+          			return popup;
+          		}
+          		delete popup;
+          		return nullptr;
+          	}
+          };
+
+          class RpcOptionsPopup : public Popup {""")
+          cambiar("class $modify(RpcPauseLayer, PauseLayer) {", """void RpcOptionsPopup::onRemotePopup(CCObject*) {
+          	RemotePopup::create()->show();
+          }
+
+          class $modify(RpcPauseLayer, PauseLayer) {""")
+
           cambiar("""	bool init() {
           		if (!Popup::init(340.f, 200.f)) return false;
           		this->setTitle("Opciones de Discord");""", """	CCLabelBMFont* m_percent = nullptr;
@@ -1033,7 +1078,7 @@ jobs:
           		m_percent->setString(fmt::format("{}%", deafen::percent()).c_str());
           	}
 
-          	void onRemotePopup(CCObject*) { deafen::openRemotePopup(); }
+          	void onRemotePopup(CCObject*);
           #ifdef GEODE_IS_WINDOWS
           	void onKeys(CCObject*) { deafen::openKeyPopup(); }
           #endif
@@ -1198,7 +1243,6 @@ jobs:
           sparse-checkout: |
             changelog.md
             extension/
-            receiver/
           sparse-checkout-cone-mode: false
 
       - name: Notas de la release
@@ -1227,8 +1271,6 @@ jobs:
           echo "c246346b3a359894b2c70d5d1519665ed40cf062c2f8e6acd6119cf094462ae9  release/app-auxiliar.apk" | sha256sum -c
           (cd _repo/extension && zip -r ../../release/extension-chrome.zip .)
           unzip -Z1 release/extension-chrome.zip | grep -qx manifest.json
-          (cd _repo/receiver && zip -r ../../release/receptor-pc.zip .)
-          pwsh -NoProfile -Command '$e=$null; [void][System.Management.Automation.Language.Parser]::ParseFile("_repo/receiver/receptor.ps1",[ref]$null,[ref]$e); if($e){$e; exit 1}'
           gh release create "$VERSION" release/* \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --title "Mod para GD 2.2081 y 2.2091 ($VERSION)" \

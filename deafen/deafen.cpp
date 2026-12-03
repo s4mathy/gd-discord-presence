@@ -71,16 +71,12 @@ static void send(const char*) {
 #endif
 
 // Llamada en otra PC (Discord web): se avisa a la extension por ntfy.sh
-static bool g_app = false;    // app de escritorio o web, fijado al ensordecer
-static std::string g_appKey;
-
 static void sendRemote(const char* cmd) {
     auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::system_clock::now().time_since_epoch()).count();
     web::WebRequest request;
     request.header("Cache", "no");
-    // El receptor de escritorio usa otras ordenes, para que la extension no actue a la vez
-    request.bodyString(g_app ? fmt::format("app{}:{}:{}", cmd, now, g_appKey) : fmt::format("{}:{}", cmd, now));
+    request.bodyString(fmt::format("{}:{}", cmd, now));
     async::spawn(
         request.post("https://ntfy.sh/gdad-" + deafen::code()),
         [](web::WebResponse response) {
@@ -94,11 +90,7 @@ static bool g_remote = false; // por donde se mando el ultimo ensordecer
 static void setDeafened(bool value) {
     if (g_deafened == value) return;
     g_deafened = value;
-    if (value) {
-        g_remote = deafen::remote();
-        g_app = deafen::appMode();
-        g_appKey = deafen::appKey();
-    }
+    if (value) g_remote = deafen::remote();
     auto cmd = value ? "deafen" : "undeafen";
     if (g_remote) sendRemote(cmd);
     else send(cmd);

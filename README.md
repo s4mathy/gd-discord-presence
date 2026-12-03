@@ -157,8 +157,6 @@ En la pausa, dentro del botón de Discord, activa **Auto deafen** y elige el por
 
 **Llamada en otra PC (Discord web, todavía sin probar):** en la pausa → botón de Discord → **Llamada en PC**, actívala. En la PC, descomprime `extension-chrome.zip`, abre `chrome://extensions`, activa el **Modo de desarrollador**, usa **Cargar descomprimida**, escribe el código del juego en la extensión y recarga Discord. La señal pasa por [ntfy.sh](https://ntfy.sh) (servicio de terceros con límites de uso). Quien tenga tu código puede ensordecerte: no lo compartas. Discord no permite modificar su cliente, así que úsala bajo tu riesgo.
 
-**Llamada en la app de Discord de otra PC (todavía sin probar):** en **Llamada en PC** cambia a **App de PC** y elige la tecla (siempre con `Ctrl+Shift`). En la PC descomprime `receptor-pc.zip`, abre **Abrir receptor.bat**, escribe el código y deja la ventana abierta. Pon la misma tecla en los atajos de Discord.
-
 **Android:** la app auxiliar pulsa **Ensordecer** en la notificación de llamada.
 
 - En la app auxiliar pulsa **Activar auto deafen** y dale acceso a notificaciones. Si sale en gris: Ajustes → Aplicaciones → GD Discord RPC → ⋮ → Permitir ajustes restringidos.
