@@ -2,6 +2,8 @@
 #include <Geode/Geode.hpp>
 #include <random>
 #include <string>
+#include <vector>
+#include <algorithm>
 
 // Opciones guardadas del auto deafen (se cambian en el menu de pausa)
 namespace deafen {
@@ -35,6 +37,20 @@ namespace deafen {
 	std::string keyName();
 	void openKeyPopup();
 #endif
+	// Llamada en la app de escritorio de otra PC: Ctrl+Shift+<tecla>
+	inline bool appMode() { return geode::Mod::get()->getSavedValue<bool>("deafen-app", false); }
+	inline void setAppMode(bool value) { geode::Mod::get()->setSavedValue("deafen-app", value); }
+	inline std::string appKey() { return geode::Mod::get()->getSavedValue<std::string>("deafen-app-key", "D"); }
+	inline void stepAppKey(int step) {
+		std::vector<std::string> keys;
+		for (char c = 'A'; c <= 'Z'; c++) keys.emplace_back(1, c);
+		for (char c = '0'; c <= '9'; c++) keys.emplace_back(1, c);
+		for (int i = 1; i <= 12; i++) keys.push_back("F" + std::to_string(i));
+		int size = static_cast<int>(keys.size());
+		int index = static_cast<int>(std::find(keys.begin(), keys.end(), appKey()) - keys.begin()) % size;
+		geode::Mod::get()->setSavedValue("deafen-app-key", keys[(index + step + size) % size]);
+	}
+	void openRemotePopup();
 	inline void setPercent(int value) {
 		geode::Mod::get()->setSavedValue<int64_t>("deafen-percent", std::clamp(value, 1, 99));
 	}

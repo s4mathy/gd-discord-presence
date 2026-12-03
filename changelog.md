@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.13
+- NUEVO: juega en el celular y ensordecete en la APP de Discord de tu PC (todavia sin probar)
+- En el juego: "Llamada en PC" > Cambiar a "App de PC" y elige la tecla con < y >
+- En la PC: descarga receptor-pc.zip, descomprimelo y abre "Abrir receptor.bat"; escribe tu codigo
+- Pon la misma tecla en Discord > Atajos de teclado > "Activar/desactivar ensordecer"
+- Discord web sigue igual con la extension
+
 ## v1.1.12
 - Windows: boton "Tecla de ensordecer" para elegir tu propia tecla (todavia sin probar)
 - Windows: boton "Default de Discord" para volver a Ctrl+Shift+D
