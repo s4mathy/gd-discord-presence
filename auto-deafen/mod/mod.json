@@ -1,0 +1,14 @@
+{
+    "geode": "5.11.2",
+    "gd": { "android": "2.2081" },
+    "version": "1.0.0",
+    "id": "s4mathy.auto-deafen",
+    "name": "Auto Deafen",
+    "developer": "s4mathy",
+    "description": "Te ensordece en Discord al llegar al porcentaje que elijas.",
+    "dependencies": { "geode.node-ids": ">=v1.0.0" },
+    "settings": {
+        "enabled": { "type": "bool", "name": "Activado", "default": true },
+        "percent": { "type": "int", "name": "Ensordecer al llegar a (%)", "default": 50, "min": 1, "max": 99 }
+    }
+}

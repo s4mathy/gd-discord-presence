@@ -1,0 +1,96 @@
+name: Auto deafen
+
+on:
+  push:
+    branches: [auto-deafen]
+
+jobs:
+  mod:
+    strategy:
+      matrix:
+        target: [Android32, Android64]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: geode-sdk/build-geode-mod@main
+        id: build
+        with:
+          path: auto-deafen/mod
+          target: ${{ matrix.target }}
+          bindings-ref: 5db3b324c53cd8124efa7453131252bb78362c28
+          configure-args: -DSKIP_BUILDING_CODEGEN=OFF
+          ccache-variant: ""
+      - uses: actions/upload-artifact@v5
+        with:
+          name: geode-${{ matrix.target }}
+          path: ${{ steps.build.outputs.build-output }}/*.geode
+
+  app:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      # La misma clave entre compilaciones permite actualizar sin desinstalar
+      - uses: actions/cache@v4
+        with:
+          path: ks
+          key: auto-deafen-keystore-v1
+      - name: Parchear la app auxiliar
+        run: |
+          gh release download diagnostico-3 --repo "$GITHUB_REPOSITORY" --pattern app-auxiliar-nueva.apk --output orig.apk
+          echo "8bba1e5ee554127f0cc17cc160bc0d1ccbf0e45ae26e1346128d393e4a16c739  orig.apk" | sha256sum -c
+          gh release download --repo iBotPeaches/Apktool --pattern 'apktool_*.jar' --output apktool.jar
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          JAR=$(ls $ANDROID_HOME/platforms/*/android.jar | sort -V | tail -1)
+
+          java -jar apktool.jar d -s orig.apk -o apk
+          python3 auto-deafen/app/patch_manifest.py apk/AndroidManifest.xml
+
+          mkdir classes dex
+          javac -source 8 -target 8 -classpath "$JAR" -d classes auto-deafen/app/java/com/s4mathy/deafen/*.java
+          "$BT/d8" --min-api 24 --lib "$JAR" --output dex $(find classes -name '*.class')
+          n=2; while [ -e apk/classes$n.dex ]; do n=$((n+1)); done
+          cp dex/classes.dex apk/classes$n.dex
+
+          java -jar apktool.jar b apk -o unaligned.apk
+          unzip -Z1 unaligned.apk | grep -E '\.dex$'
+          unzip -Z1 unaligned.apk | grep -qx "classes$n.dex"
+          "$BT/zipalign" -p -f 4 unaligned.apk aligned.apk
+
+          mkdir -p ks release
+          test -f ks/key.jks || keytool -genkeypair -keystore ks/key.jks -storepass android -keypass android -alias k -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=s4mathy"
+          "$BT/apksigner" sign --ks ks/key.jks --ks-pass pass:android --out release/app-auxiliar-deafen.apk aligned.apk
+          "$BT/apksigner" verify --print-certs release/app-auxiliar-deafen.apk
+          "$BT/aapt" dump xmltree release/app-auxiliar-deafen.apk AndroidManifest.xml | grep -E 's4mathy|NotificationListener'
+      - uses: actions/upload-artifact@v5
+        with:
+          name: app
+          path: release/*.apk
+
+  release:
+    needs: [mod, app]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: artifacts
+      - name: Unir y publicar
+        run: |
+          gh release download --repo geode-sdk/cli --pattern '*-linux.zip' --output cli.zip
+          unzip -q cli.zip -d cli
+          CLI="$(find cli -type f -name geode | head -1)"; chmod +x "$CLI"
+          mkdir release
+          a32=$(ls artifacts/geode-Android32/*.geode); a64=$(ls artifacts/geode-Android64/*.geode)
+          "$CLI" package merge "$a64" "$a32"
+          cp "$a64" release/auto-deafen-2.2081.geode
+          cp artifacts/app/*.apk release/
+          for bin in .android32.so .android64.so; do unzip -Z1 release/*.geode | grep -F -- "$bin"; done
+          # --latest=false: el aviso de version nueva del otro mod no debe ver esta release
+          gh release create "auto-deafen-$GITHUB_RUN_NUMBER" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --latest=false --title "Auto Deafen (prueba $GITHUB_RUN_NUMBER)" \
+            --notes "Mod Auto Deafen para GD 2.2081 (Android) y app auxiliar con boton de auto deafen. Basada en la app de MalikHw47 (GPL-3.0): https://github.com/MalikHw/Dihcord - codigo anadido en la rama auto-deafen."
