@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.1.9
+- NUEVO auto deafen (Android): te ensordece en Discord al llegar al % que elijas
+- Se activa en la pausa, boton de Discord: opcion Auto deafen y botones para elegir el % (viene apagado)
+- Te devuelve el audio al morir, pasarte el nivel o salir. Solo desde 0%, no en practica, StartPos ni plataforma
+- APP NUEVA para Android: descarga app-auxiliar.apk. Si tienes la app anterior, desinstalala primero
+- En la app nueva pulsa "Activar auto deafen" y dale acceso a notificaciones
+- Si instalaste el mod de prueba "Auto Deafen", desinstalalo: ya viene incluido
+
 ## v1.1.8
 - Contador pegado al Best: "Best 0%: 62% x2" son las veces que perdiste justo en ese %
 - Al pasarte el nivel: "Best 0%: GG! x5" son las veces que lo completaste

@@ -997,13 +997,87 @@ jobs:
           class $modify(RpcEditorLayer, LevelEditorLayer) {""")
           p.write_text(s, encoding="utf-8")
 
+      - uses: actions/checkout@v5
+        with:
+          path: _deafen
+          sparse-checkout: deafen
+
+      - name: Auto deafen (Android)
+        shell: python
+        run: |
+          import shutil
+          from pathlib import Path
+          for f in ("deafen.cpp", "deafen.hpp"):
+              shutil.copyfile("_deafen/deafen/" + f, "src/" + f)
+          p = Path("src/main.cpp")
+          s = p.read_text(encoding="utf-8")
+
+          def cambiar(viejo, nuevo):
+              global s
+              assert s.count(viejo) == 1, "No se encontro: " + viejo
+              s = s.replace(viejo, nuevo)
+
+          cambiar('#include "helper.hpp"', '#include "helper.hpp"\n#include "deafen.hpp"')
+
+          # Opciones dentro de la ventana de Discord de la pausa
+          cambiar("""	bool init() {
+          		if (!Popup::init(340.f, 200.f)) return false;""", """#ifdef GEODE_IS_ANDROID
+          	CCLabelBMFont* m_percent = nullptr;
+
+          	void onDeafen(CCObject* sender) {
+          		deafen::setEnabled(!static_cast<CCMenuItemToggler*>(sender)->isToggled());
+          	}
+
+          	void onPercent(CCObject* sender) {
+          		deafen::setPercent(deafen::percent() + static_cast<CCNode*>(sender)->getTag());
+          		m_percent->setString(fmt::format("{}%", deafen::percent()).c_str());
+          	}
+
+          	void addDeafenOptions() {
+          		this->addOption("Auto deafen", deafen::enabled(), menu_selector(RpcOptionsPopup::onDeafen), 135.f);
+          		m_percent = CCLabelBMFont::create(fmt::format("{}%", deafen::percent()).c_str(), "bigFont.fnt");
+          		m_percent->setScale(.55f);
+          		m_percent->setPosition({170.f, 95.f});
+          		m_mainLayer->addChild(m_percent);
+          		int const steps[] = {-10, -1, 1, 10};
+          		float const xs[] = {55.f, 105.f, 235.f, 285.f};
+          		for (int i = 0; i < 4; i++) {
+          			auto button = CCMenuItemSpriteExtra::create(
+          				ButtonSprite::create(fmt::format("{:+}", steps[i]).c_str(), "bigFont.fnt", "GJ_button_04.png", .6f),
+          				this, menu_selector(RpcOptionsPopup::onPercent));
+          			button->setTag(steps[i]);
+          			button->setPosition({xs[i], 95.f});
+          			m_buttonMenu->addChild(button);
+          		}
+          	}
+          #endif
+
+          	bool init() {
+          #ifdef GEODE_IS_ANDROID
+          		float const extra = 80.f;
+          #else
+          		float const extra = 0.f;
+          #endif
+          		if (!Popup::init(340.f, 200.f + extra)) return false;""")
+          for y in ("135.f", "95.f"):
+              nombre = "onSend" if y == "135.f" else "onTime"
+              cambiar(f"menu_selector(RpcOptionsPopup::{nombre}), {y});", f"menu_selector(RpcOptionsPopup::{nombre}), {y} + extra);")
+          cambiar("red->setPosition({170.f, 40.f});", """red->setPosition({170.f, 40.f});
+          #ifdef GEODE_IS_ANDROID
+          		this->addDeafenOptions();
+          #endif""")
+
+          # El aviso de version nueva tambien recuerda la app
+          cambiar("Descarga el .geode de **{}**.", "Descarga el .geode de **{}**. En Android, instala tambien la app nueva (app-auxiliar.apk).")
+          p.write_text(s, encoding="utf-8")
+
       - name: Incluir la app auxiliar nueva
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download diagnostico-3 --repo "${{ github.repository }}" --pattern app-auxiliar-nueva.apk --output resources/gd-discord-rpc.apk --clobber
-          echo "8bba1e5ee554127f0cc17cc160bc0d1ccbf0e45ae26e1346128d393e4a16c739  resources/gd-discord-rpc.apk" | sha256sum -c
+          gh release download auto-deafen-1 --repo "${{ github.repository }}" --pattern app-auxiliar-deafen.apk --output resources/gd-discord-rpc.apk --clobber
+          echo "c246346b3a359894b2c70d5d1519665ed40cf062c2f8e6acd6119cf094462ae9  resources/gd-discord-rpc.apk" | sha256sum -c
 
       - name: Textos para la app auxiliar nueva
         shell: python
@@ -1135,8 +1209,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download diagnostico-3 --repo "${{ github.repository }}" --pattern app-auxiliar-nueva.apk --output release/app-auxiliar.apk
-          echo "8bba1e5ee554127f0cc17cc160bc0d1ccbf0e45ae26e1346128d393e4a16c739  release/app-auxiliar.apk" | sha256sum -c
+          gh release download auto-deafen-1 --repo "${{ github.repository }}" --pattern app-auxiliar-deafen.apk --output release/app-auxiliar.apk
+          echo "c246346b3a359894b2c70d5d1519665ed40cf062c2f8e6acd6119cf094462ae9  release/app-auxiliar.apk" | sha256sum -c
           gh release create "$VERSION" release/* \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --title "Mod para GD 2.2081 y 2.2091 ($VERSION)" \

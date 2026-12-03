@@ -13,7 +13,7 @@ Para **Geometry Dash 2.2081 y 2.2091** en **Android** y **Windows**, con las mis
 | `gd-discord-presence-2.2091.geode` | [Última release](https://github.com/s4mathy/gd-discord-presence/releases/latest) | El mod para GD 2.2091, con Geode 6.1.0 o posterior (Android y Windows) |
 | `app-auxiliar.apk` | [Última release](https://github.com/s4mathy/gd-discord-presence/releases/latest) | App auxiliar (solo Android) |
 
-> Usa el `app-auxiliar.apk` de la v1.0.15 o posterior. El de releases anteriores es una versión antigua.
+> Usa el `app-auxiliar.apk` de la v1.1.9 o posterior. El de releases anteriores no tiene auto deafen.
 
 ## Activar en el celular (Android)
 
@@ -149,6 +149,13 @@ En la columna de botones de la derecha aparece un botón circular con el icono d
 | No presionar | Mejor no |
 
 Las dos opciones se guardan. En Android, al desactivar los estados la app auxiliar se detiene: para volver a activarlos, además de marcar la opción, abre la app y pulsa **Start Presence**.
+
+### Auto deafen (solo Android)
+En la pausa, dentro del botón de Discord, activa **Auto deafen** y elige el porcentaje. La app auxiliar pulsa **Ensordecer** en la notificación de llamada de Discord y te devuelve el audio al morir, pasarte el nivel o salir.
+
+- En la app auxiliar pulsa **Activar auto deafen** y dale acceso a notificaciones. Si sale en gris: Ajustes → Aplicaciones → GD Discord RPC → ⋮ → Permitir ajustes restringidos.
+- Solo funciona en intentos desde 0%. No en práctica, StartPos ni plataforma.
+- Viene desactivado.
 
 ### Cada cuánto se actualiza
 
