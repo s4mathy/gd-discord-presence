@@ -1,18 +1,24 @@
-// Auto deafen: solo Android, porque lo ejecuta la app auxiliar
+// Auto deafen. Android: lo ejecuta la app auxiliar. Windows: atajo global de Discord
 #include <Geode/Geode.hpp>
-#ifdef GEODE_IS_ANDROID
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/ui/Notification.hpp>
+#include "deafen.hpp"
+#ifdef GEODE_IS_ANDROID
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <unistd.h>
-#include "deafen.hpp"
+#else
+#include <chrono>
+#include <thread>
+#endif
 
 using namespace geode::prelude;
 
+static bool g_deafened = false;
+
+#ifdef GEODE_IS_ANDROID
 // Habla por UDP local con la app GD Discord RPC
 static int g_sock = -1;
-static bool g_deafened = false;
 
 static void send(const char* cmd) {
     if (g_sock < 0) {
@@ -26,6 +32,32 @@ static void send(const char* cmd) {
     }
     ::send(g_sock, cmd, strlen(cmd), MSG_NOSIGNAL);
 }
+
+#else
+// Ctrl+Shift+F9 debe estar puesto en Discord como "Activar/desactivar ensordecer".
+// Es un interruptor: el mismo atajo ensordece y devuelve el audio.
+static void pressKeys(bool down) {
+    WORD const keys[] = {VK_CONTROL, VK_SHIFT, VK_F9};
+    INPUT input[3] = {};
+    for (int i = 0; i < 3; i++) {
+        WORD key = keys[down ? i : 2 - i];
+        input[i].type = INPUT_KEYBOARD;
+        input[i].ki.wVk = key;
+        input[i].ki.wScan = static_cast<WORD>(MapVirtualKeyW(key, MAPVK_VK_TO_VSC));
+        input[i].ki.dwFlags = down ? 0 : KEYEVENTF_KEYUP;
+    }
+    SendInput(3, input, sizeof(INPUT));
+}
+
+static void send(const char*) {
+    pressKeys(true);
+    // Discord puede no ver una pulsacion instantanea
+    std::thread([] {
+        std::this_thread::sleep_for(std::chrono::milliseconds(60));
+        pressKeys(false);
+    }).detach();
+}
+#endif
 
 static void setDeafened(bool value) {
     if (g_deafened == value) return;
@@ -52,6 +84,7 @@ class $modify(DeafenPlayLayer, PlayLayer) {
 
     void watch(float) {
         auto fields = m_fields.self();
+#ifdef GEODE_IS_ANDROID
         if (fields->waiting > 0) {
             char buf[256];
             auto n = ::recv(g_sock, buf, sizeof(buf) - 1, MSG_DONTWAIT);
@@ -65,6 +98,7 @@ class $modify(DeafenPlayLayer, PlayLayer) {
                 Notification::create("Auto deafen: la app no responde", NotificationIcon::Error)->show();
             }
         }
+#endif
 
         if (!m_player1 || m_player1->m_isDead) {
             setDeafened(false);
@@ -75,7 +109,9 @@ class $modify(DeafenPlayLayer, PlayLayer) {
         if (m_hasCompletedLevel || !deafen::enabled()) return;
         if (this->getCurrentPercentInt() < deafen::percent()) return;
         fields->tried = true;
+#ifdef GEODE_IS_ANDROID
         fields->waiting = 90;
+#endif
         setDeafened(true);
     }
 
@@ -95,4 +131,3 @@ class $modify(DeafenPlayLayer, PlayLayer) {
         PlayLayer::onQuit();
     }
 };
-#endif

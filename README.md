@@ -150,8 +150,12 @@ En la columna de botones de la derecha aparece un botón circular con el icono d
 
 Las dos opciones se guardan. En Android, al desactivar los estados la app auxiliar se detiene: para volver a activarlos, además de marcar la opción, abre la app y pulsa **Start Presence**.
 
-### Auto deafen (solo Android)
-En la pausa, dentro del botón de Discord, activa **Auto deafen** y elige el porcentaje. La app auxiliar pulsa **Ensordecer** en la notificación de llamada de Discord y te devuelve el audio al morir, pasarte el nivel o salir.
+### Auto deafen
+En la pausa, dentro del botón de Discord, activa **Auto deafen** y elige el porcentaje. Se ensordece al llegar a ese % y vuelve el audio al morir, pasarte el nivel o salir.
+
+**Windows** (todavía sin probar): en Discord de escritorio, **Ajustes → Atajos de teclado**, añade **Activar/desactivar ensordecer** con `Ctrl+Shift+F9`. El atajo es un interruptor: si ya estás ensordecido a mano, apaga el auto deafen. No funciona con Discord web.
+
+**Android:** la app auxiliar pulsa **Ensordecer** en la notificación de llamada.
 
 - En la app auxiliar pulsa **Activar auto deafen** y dale acceso a notificaciones. Si sale en gris: Ajustes → Aplicaciones → GD Discord RPC → ⋮ → Permitir ajustes restringidos.
 - Solo funciona en intentos desde 0%. No en práctica, StartPos ni plataforma.

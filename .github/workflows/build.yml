@@ -1002,7 +1002,7 @@ jobs:
           path: _deafen
           sparse-checkout: deafen
 
-      - name: Auto deafen (Android)
+      - name: Auto deafen
         shell: python
         run: |
           import shutil
@@ -1021,8 +1021,7 @@ jobs:
 
           # Opciones dentro de la ventana de Discord de la pausa
           cambiar("""	bool init() {
-          		if (!Popup::init(340.f, 200.f)) return false;""", """#ifdef GEODE_IS_ANDROID
-          	CCLabelBMFont* m_percent = nullptr;
+          		if (!Popup::init(340.f, 200.f)) return false;""", """	CCLabelBMFont* m_percent = nullptr;
 
           	void onDeafen(CCObject* sender) {
           		deafen::setEnabled(!static_cast<CCMenuItemToggler*>(sender)->isToggled());
@@ -1049,26 +1048,23 @@ jobs:
           			button->setPosition({xs[i], 95.f});
           			m_buttonMenu->addChild(button);
           		}
-          	}
+          #ifdef GEODE_IS_WINDOWS
+          		auto hint = CCLabelBMFont::create("En Discord pon Ensordecer en Ctrl+Shift+F9", "chatFont.fnt");
+          		hint->limitLabelWidth(300.f, .7f, .1f);
+          		hint->setPosition({170.f, 70.f});
+          		m_mainLayer->addChild(hint);
           #endif
+          	}
 
           	bool init() {
-          #ifdef GEODE_IS_ANDROID
           		float const extra = 80.f;
-          #else
-          		float const extra = 0.f;
-          #endif
           		if (!Popup::init(340.f, 200.f + extra)) return false;""")
           for y in ("135.f", "95.f"):
               nombre = "onSend" if y == "135.f" else "onTime"
               cambiar(f"menu_selector(RpcOptionsPopup::{nombre}), {y});", f"menu_selector(RpcOptionsPopup::{nombre}), {y} + extra);")
-          cambiar("red->setPosition({170.f, 40.f});", """red->setPosition({170.f, 40.f});
-          #ifdef GEODE_IS_ANDROID
-          		this->addDeafenOptions();
-          #endif""")
+          cambiar("red->setPosition({170.f, 40.f});", """red->setPosition({170.f, 35.f});
+          		this->addDeafenOptions();""")
 
-          # El aviso de version nueva tambien recuerda la app
-          cambiar("Descarga el .geode de **{}**.", "Descarga el .geode de **{}**. En Android, instala tambien la app nueva (app-auxiliar.apk).")
           p.write_text(s, encoding="utf-8")
 
       - name: Incluir la app auxiliar nueva

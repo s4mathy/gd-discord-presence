@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.10
+- NUEVO: auto deafen tambien en Windows (todavia sin probar)
+- En PC: en Discord de escritorio, Ajustes > Atajos de teclado, agrega "Activar/desactivar ensordecer" con Ctrl+Shift+F9
+- En PC no funciona con Discord web. Si ya estas ensordecido a mano, apaga el auto deafen
+- Activalo en la pausa, boton de Discord
+- Android no cambia. Si vienes de la v1.1.8 o anterior, instala la app nueva (app-auxiliar.apk) quitando antes la antigua
+
 ## v1.1.9
 - NUEVO auto deafen (Android): te ensordece en Discord al llegar al % que elijas
 - Se activa en la pausa, boton de Discord: opcion Auto deafen y botones para elegir el % (viene apagado)
