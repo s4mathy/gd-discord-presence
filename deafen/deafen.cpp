@@ -2,6 +2,8 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/ui/Notification.hpp>
+#include <Geode/utils/web.hpp>
+#include <Geode/utils/async.hpp>
 #include "deafen.hpp"
 #ifdef GEODE_IS_ANDROID
 #include <arpa/inet.h>
@@ -11,6 +13,8 @@
 #include <chrono>
 #include <thread>
 #endif
+
+#include <chrono>
 
 using namespace geode::prelude;
 
@@ -59,10 +63,30 @@ static void send(const char*) {
 }
 #endif
 
+// Llamada en otra PC (Discord web): se avisa a la extension por ntfy.sh
+static void sendRemote(const char* cmd) {
+    auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    web::WebRequest request;
+    request.header("Cache", "no");
+    request.bodyString(fmt::format("{}:{}", cmd, now));
+    async::spawn(
+        request.post("https://ntfy.sh/gdad-" + deafen::code()),
+        [](web::WebResponse response) {
+            if (!response.ok()) Notification::create("Auto deafen: no se pudo avisar a la PC", NotificationIcon::Error)->show();
+        }
+    );
+}
+
+static bool g_remote = false; // por donde se mando el ultimo ensordecer
+
 static void setDeafened(bool value) {
     if (g_deafened == value) return;
     g_deafened = value;
-    send(value ? "deafen" : "undeafen");
+    if (value) g_remote = deafen::remote();
+    auto cmd = value ? "deafen" : "undeafen";
+    if (g_remote) sendRemote(cmd);
+    else send(cmd);
 }
 
 class $modify(DeafenPlayLayer, PlayLayer) {
@@ -110,7 +134,7 @@ class $modify(DeafenPlayLayer, PlayLayer) {
         if (this->getCurrentPercentInt() < deafen::percent()) return;
         fields->tried = true;
 #ifdef GEODE_IS_ANDROID
-        fields->waiting = 90;
+        fields->waiting = deafen::remote() ? 0 : 90;
 #endif
         setDeafened(true);
     }

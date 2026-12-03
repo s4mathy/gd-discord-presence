@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.1.11
+- NUEVO: juega en un dispositivo y ensordecete en Discord web de otra PC (todavia sin probar)
+- En el juego: pausa, boton de Discord, "Llamada en PC": activala y copia tu codigo (con Auto deafen encendido)
+- En la PC: descarga extension-chrome.zip, descomprimela, abre chrome://extensions, activa Modo de desarrollador y "Cargar descomprimida"
+- Escribe el codigo en la extension y recarga la pestana de Discord
+- La senal viaja por ntfy.sh. Discord no permite modificar su cliente: usala bajo tu riesgo
+- Si vienes de la v1.1.8 o anterior, instala tambien la app nueva (app-auxiliar.apk) quitando antes la antigua
+
 ## v1.1.10
 - NUEVO: auto deafen tambien en Windows (todavia sin probar)
 - En PC: en Discord de escritorio, Ajustes > Atajos de teclado, agrega "Activar/desactivar ensordecer" con Ctrl+Shift+F9

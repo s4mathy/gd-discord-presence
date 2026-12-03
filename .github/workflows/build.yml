@@ -1020,8 +1020,54 @@ jobs:
           cambiar('#include "helper.hpp"', '#include "helper.hpp"\n#include "deafen.hpp"')
 
           # Opciones dentro de la ventana de Discord de la pausa
+          cambiar("class RpcOptionsPopup : public Popup {", """class RemotePopup : public Popup {
+          	void onToggle(CCObject* sender) {
+          		deafen::setRemote(!static_cast<CCMenuItemToggler*>(sender)->isToggled());
+          	}
+
+          	void text(std::string const& value, char const* font, float scale, float y) {
+          		auto label = CCLabelBMFont::create(value.c_str(), font);
+          		label->limitLabelWidth(310.f, scale, .1f);
+          		label->setPosition({170.f, y});
+          		m_mainLayer->addChild(label);
+          	}
+
+          	bool init() {
+          		if (!Popup::init(340.f, 200.f)) return false;
+          		this->setTitle("Llamada en PC");
+          		auto toggle = CCMenuItemToggler::createWithStandardSprites(this, menu_selector(RemotePopup::onToggle), .7f);
+          		toggle->toggle(deafen::remote());
+          		toggle->setPosition({40.f, 140.f});
+          		m_buttonMenu->addChild(toggle);
+          		this->text("Mi llamada esta en la PC (web)", "bigFont.fnt", .4f, 140.f);
+          		this->text("Escribe este codigo en la extension. No lo compartas:", "chatFont.fnt", .7f, 100.f);
+          		this->text(deafen::code(), "bigFont.fnt", .65f, 70.f);
+          		this->text("La senal viaja por ntfy.sh", "chatFont.fnt", .6f, 30.f);
+          		return true;
+          	}
+
+          public:
+          	static RemotePopup* create() {
+          		auto popup = new RemotePopup();
+          		if (popup->init()) {
+          			popup->autorelease();
+          			return popup;
+          		}
+          		delete popup;
+          		return nullptr;
+          	}
+          };
+
+          class RpcOptionsPopup : public Popup {""")
+          cambiar("class $modify(RpcPauseLayer, PauseLayer) {", """void RpcOptionsPopup::onRemotePopup(CCObject*) {
+          	RemotePopup::create()->show();
+          }
+
+          class $modify(RpcPauseLayer, PauseLayer) {""")
+
           cambiar("""	bool init() {
-          		if (!Popup::init(340.f, 200.f)) return false;""", """	CCLabelBMFont* m_percent = nullptr;
+          		if (!Popup::init(340.f, 200.f)) return false;
+          		this->setTitle("Opciones de Discord");""", """	CCLabelBMFont* m_percent = nullptr;
 
           	void onDeafen(CCObject* sender) {
           		deafen::setEnabled(!static_cast<CCMenuItemToggler*>(sender)->isToggled());
@@ -1032,7 +1078,15 @@ jobs:
           		m_percent->setString(fmt::format("{}%", deafen::percent()).c_str());
           	}
 
+          	void onRemotePopup(CCObject*);
+
           	void addDeafenOptions() {
+          		auto remote = CCMenuItemSpriteExtra::create(
+          			ButtonSprite::create("Llamada en PC", "goldFont.fnt", "GJ_button_01.png", .8f),
+          			this, menu_selector(RpcOptionsPopup::onRemotePopup));
+          		remote->setScale(.8f);
+          		remote->setPosition({90.f, 35.f});
+          		m_buttonMenu->addChild(remote);
           		this->addOption("Auto deafen", deafen::enabled(), menu_selector(RpcOptionsPopup::onDeafen), 135.f);
           		m_percent = CCLabelBMFont::create(fmt::format("{}%", deafen::percent()).c_str(), "bigFont.fnt");
           		m_percent->setScale(.55f);
@@ -1062,7 +1116,8 @@ jobs:
           for y in ("135.f", "95.f"):
               nombre = "onSend" if y == "135.f" else "onTime"
               cambiar(f"menu_selector(RpcOptionsPopup::{nombre}), {y});", f"menu_selector(RpcOptionsPopup::{nombre}), {y} + extra);")
-          cambiar("red->setPosition({170.f, 40.f});", """red->setPosition({170.f, 35.f});
+          cambiar("red->setPosition({170.f, 40.f});", """red->setPosition({255.f, 35.f});
+          		red->setScale(.8f);
           		this->addDeafenOptions();""")
 
           p.write_text(s, encoding="utf-8")
@@ -1180,7 +1235,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           path: _repo
-          sparse-checkout: changelog.md
+          sparse-checkout: |
+            changelog.md
+            extension/
           sparse-checkout-cone-mode: false
 
       - name: Notas de la release
@@ -1207,6 +1264,8 @@ jobs:
         run: |
           gh release download auto-deafen-1 --repo "${{ github.repository }}" --pattern app-auxiliar-deafen.apk --output release/app-auxiliar.apk
           echo "c246346b3a359894b2c70d5d1519665ed40cf062c2f8e6acd6119cf094462ae9  release/app-auxiliar.apk" | sha256sum -c
+          (cd _repo/extension && zip -r ../../release/extension-chrome.zip .)
+          unzip -Z1 release/extension-chrome.zip | grep -qx manifest.json
           gh release create "$VERSION" release/* \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --title "Mod para GD 2.2081 y 2.2091 ($VERSION)" \

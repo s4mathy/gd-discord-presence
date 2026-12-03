@@ -1,11 +1,27 @@
 #pragma once
 #include <Geode/Geode.hpp>
+#include <random>
+#include <string>
 
 // Opciones guardadas del auto deafen (se cambian en el menu de pausa)
 namespace deafen {
 	inline bool enabled() { return geode::Mod::get()->getSavedValue<bool>("deafen-enabled", false); }
 	inline int percent() { return static_cast<int>(geode::Mod::get()->getSavedValue<int64_t>("deafen-percent", 50)); }
 	inline void setEnabled(bool value) { geode::Mod::get()->setSavedValue("deafen-enabled", value); }
+	inline bool remote() { return geode::Mod::get()->getSavedValue<bool>("deafen-remote", false); }
+	inline void setRemote(bool value) { geode::Mod::get()->setSavedValue("deafen-remote", value); }
+	// Codigo privado que une este juego con la extension del navegador
+	inline std::string code() {
+		auto value = geode::Mod::get()->getSavedValue<std::string>("deafen-code", "");
+		if (value.size() == 16) return value;
+		static char const letters[] = "abcdefghjkmnpqrstuvwxyz23456789";
+		std::random_device random;
+		std::uniform_int_distribution<int> pick(0, sizeof(letters) - 2);
+		value.clear();
+		for (int i = 0; i < 16; i++) value += letters[pick(random)];
+		geode::Mod::get()->setSavedValue("deafen-code", value);
+		return value;
+	}
 	inline void setPercent(int value) {
 		geode::Mod::get()->setSavedValue<int64_t>("deafen-percent", std::clamp(value, 1, 99));
 	}

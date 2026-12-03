@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "GD Auto Deafen",
+  "version": "1.0.0",
+  "description": "Ensordece Discord web cuando el mod de Geometry Dash lo pide.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": ["https://discord.com/*", "https://ntfy.sh/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["https://discord.com/*"], "js": ["content.js"] }],
+  "action": { "default_title": "GD Auto Deafen", "default_popup": "popup.html" }
+}
