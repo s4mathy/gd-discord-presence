@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.12
+- Windows: boton "Tecla de ensordecer" para elegir tu propia tecla (todavia sin probar)
+- Windows: boton "Default de Discord" para volver a Ctrl+Shift+D
+- Pon la misma tecla en Discord > Atajos de teclado > "Activar/desactivar ensordecer"
+- Android no cambia
+
 ## v1.1.11
 - NUEVO: juega en un dispositivo y ensordecete en Discord web de otra PC (todavia sin probar)
 - En el juego: pausa, boton de Discord, "Llamada en PC": activala y copia tu codigo (con Auto deafen encendido)

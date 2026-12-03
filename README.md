@@ -153,7 +153,7 @@ Las dos opciones se guardan. En Android, al desactivar los estados la app auxili
 ### Auto deafen
 En la pausa, dentro del botón de Discord, activa **Auto deafen** y elige el porcentaje. Se ensordece al llegar a ese % y vuelve el audio al morir, pasarte el nivel o salir.
 
-**Windows** (todavía sin probar): en Discord de escritorio, **Ajustes → Atajos de teclado**, añade **Activar/desactivar ensordecer** con `Ctrl+Shift+F9`. El atajo es un interruptor: si ya estás ensordecido a mano, apaga el auto deafen. No funciona con Discord web.
+**Windows** (todavía sin probar): en Discord de escritorio, **Ajustes → Atajos de teclado**, añade **Activar/desactivar ensordecer** con `Ctrl+Shift+F9`. El atajo es un interruptor: si ya estás ensordecido a mano, apaga el auto deafen. La tecla se puede cambiar con **Tecla de ensordecer**; **Default de Discord** pone `Ctrl+Shift+D`, que también conviene añadir en los atajos de Discord para que funcione con el juego en primer plano. Con la tecla no funciona Discord web.
 
 **Llamada en otra PC (Discord web, todavía sin probar):** en la pausa → botón de Discord → **Llamada en PC**, actívala. En la PC, descomprime `extension-chrome.zip`, abre `chrome://extensions`, activa el **Modo de desarrollador**, usa **Cargar descomprimida**, escribe el código del juego en la extensión y recarga Discord. La señal pasa por [ntfy.sh](https://ntfy.sh) (servicio de terceros con límites de uso). Quien tenga tu código puede ensordecerte: no lo compartas. Discord no permite modificar su cliente, así que úsala bajo tu riesgo.
 

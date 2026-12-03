@@ -12,6 +12,8 @@
 #else
 #include <chrono>
 #include <thread>
+#include <vector>
+#include <algorithm>
 #endif
 
 #include <chrono>
@@ -38,27 +40,32 @@ static void send(const char* cmd) {
 }
 
 #else
-// Ctrl+Shift+F9 debe estar puesto en Discord como "Activar/desactivar ensordecer".
-// Es un interruptor: el mismo atajo ensordece y devuelve el audio.
-static void pressKeys(bool down) {
-    WORD const keys[] = {VK_CONTROL, VK_SHIFT, VK_F9};
-    INPUT input[3] = {};
-    for (int i = 0; i < 3; i++) {
-        WORD key = keys[down ? i : 2 - i];
+// La tecla elegida debe estar en Discord como "Activar/desactivar ensordecer".
+// Es un interruptor: la misma tecla ensordece y devuelve el audio.
+static void pressKeys(int key, int mods, bool down) {
+    std::vector<WORD> keys;
+    if (mods & 1) keys.push_back(VK_CONTROL);
+    if (mods & 2) keys.push_back(VK_SHIFT);
+    if (mods & 4) keys.push_back(VK_MENU);
+    keys.push_back(static_cast<WORD>(key));
+    if (!down) std::reverse(keys.begin(), keys.end());
+    std::vector<INPUT> input(keys.size());
+    for (size_t i = 0; i < keys.size(); i++) {
         input[i].type = INPUT_KEYBOARD;
-        input[i].ki.wVk = key;
-        input[i].ki.wScan = static_cast<WORD>(MapVirtualKeyW(key, MAPVK_VK_TO_VSC));
-        input[i].ki.dwFlags = down ? 0 : KEYEVENTF_KEYUP;
+        input[i].ki.wVk = keys[i];
+        input[i].ki.wScan = static_cast<WORD>(MapVirtualKeyW(keys[i], MAPVK_VK_TO_VSC));
+        input[i].ki.dwFlags = (down ? 0 : KEYEVENTF_KEYUP) | (deafen::isExtended(keys[i]) ? KEYEVENTF_EXTENDEDKEY : 0);
     }
-    SendInput(3, input, sizeof(INPUT));
+    SendInput(static_cast<UINT>(input.size()), input.data(), sizeof(INPUT));
 }
 
 static void send(const char*) {
-    pressKeys(true);
+    int key = deafen::key(), mods = deafen::mods();
+    pressKeys(key, mods, true);
     // Discord puede no ver una pulsacion instantanea
-    std::thread([] {
+    std::thread([key, mods] {
         std::this_thread::sleep_for(std::chrono::milliseconds(60));
-        pressKeys(false);
+        pressKeys(key, mods, false);
     }).detach();
 }
 #endif

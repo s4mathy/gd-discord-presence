@@ -22,6 +22,19 @@ namespace deafen {
 		geode::Mod::get()->setSavedValue("deafen-code", value);
 		return value;
 	}
+#ifdef GEODE_IS_WINDOWS
+	// Tecla que se pulsa; mods: 1 Ctrl, 2 Shift, 4 Alt. Por defecto Ctrl+Shift+F9
+	inline int key() { return static_cast<int>(geode::Mod::get()->getSavedValue<int64_t>("deafen-key", VK_F9)); }
+	inline int mods() { return static_cast<int>(geode::Mod::get()->getSavedValue<int64_t>("deafen-mods", 3)); }
+	inline void setKey(int key, int mods) {
+		geode::Mod::get()->setSavedValue<int64_t>("deafen-key", key);
+		geode::Mod::get()->setSavedValue<int64_t>("deafen-mods", mods);
+	}
+	// Flechas, Inicio, Fin, Insert, Supr, etc.
+	inline bool isExtended(int vk) { return (vk >= VK_PRIOR && vk <= VK_DELETE) || vk == VK_DIVIDE || vk == VK_NUMLOCK; }
+	std::string keyName();
+	void openKeyPopup();
+#endif
 	inline void setPercent(int value) {
 		geode::Mod::get()->setSavedValue<int64_t>("deafen-percent", std::clamp(value, 1, 99));
 	}

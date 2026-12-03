@@ -1007,7 +1007,7 @@ jobs:
         run: |
           import shutil
           from pathlib import Path
-          for f in ("deafen.cpp", "deafen.hpp"):
+          for f in ("deafen.cpp", "deafen.hpp", "keys.cpp"):
               shutil.copyfile("_deafen/deafen/" + f, "src/" + f)
           p = Path("src/main.cpp")
           s = p.read_text(encoding="utf-8")
@@ -1079,6 +1079,9 @@ jobs:
           	}
 
           	void onRemotePopup(CCObject*);
+          #ifdef GEODE_IS_WINDOWS
+          	void onKeys(CCObject*) { deafen::openKeyPopup(); }
+          #endif
 
           	void addDeafenOptions() {
           		auto remote = CCMenuItemSpriteExtra::create(
@@ -1103,10 +1106,12 @@ jobs:
           			m_buttonMenu->addChild(button);
           		}
           #ifdef GEODE_IS_WINDOWS
-          		auto hint = CCLabelBMFont::create("En Discord pon Ensordecer en Ctrl+Shift+F9", "chatFont.fnt");
-          		hint->limitLabelWidth(300.f, .7f, .1f);
-          		hint->setPosition({170.f, 70.f});
-          		m_mainLayer->addChild(hint);
+          		auto keys = CCMenuItemSpriteExtra::create(
+          			ButtonSprite::create("Tecla de ensordecer", "goldFont.fnt", "GJ_button_04.png", .8f),
+          			this, menu_selector(RpcOptionsPopup::onKeys));
+          		keys->setScale(.7f);
+          		keys->setPosition({170.f, 68.f});
+          		m_buttonMenu->addChild(keys);
           #endif
           	}
 
