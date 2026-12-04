@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.2.0
+- Quitada la deteccion de TPS / physics bypass: ya no se marca ni cambia el estado
+- El speedhack sigue detectandose igual
+
 ## v1.1.12
 - Windows: boton "Tecla de ensordecer" para elegir tu propia tecla (todavia sin probar)
 - Windows: boton "Default de Discord" para volver a Ctrl+Shift+D

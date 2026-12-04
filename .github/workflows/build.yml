@@ -639,12 +639,10 @@ jobs:
           class $modify(RpcEditorLayer, LevelEditorLayer) {""")
           p.write_text(s, encoding="utf-8")
 
-      - name: TPS / physics bypass por encima de 240
+      - name: Speedhack medido una vez por fotograma
         shell: python
         run: |
-          import shutil
           from pathlib import Path
-          shutil.copyfile("_extra/speed/tps.hpp", "src/tps.hpp")
           p = Path("src/main.cpp")
           s = p.read_text(encoding="utf-8")
 
@@ -654,77 +652,14 @@ jobs:
               s = s.replace(viejo, nuevo)
 
           cambiar('#include "speed.hpp"\n', """#include "speed.hpp"
-          #include "tps.hpp"
           #include <Geode/modify/CCDirector.hpp>
           """)
-
           cambiar("static std::chrono::steady_clock::time_point g_lastFrame;\n", """static std::chrono::steady_clock::time_point g_lastFrame;
-          static tps::Detector g_tpsDetector;
-          static int g_tps = 0; // 0 = sin bypass en este intento
-          static int g_steps = 0;
-          static double g_stepDelta = 0;
           static unsigned int g_frame = 0, g_speedFrame = 0;
           """)
 
-          cambiar("if (g_pending < 0) return;\n", """if (g_pending < 0) return;
-          	// Mientras haya sospecha, el progreso queda retenido
-          	if (g_speed > 0 || g_tps > 0 || g_detector.suspicious() || g_tpsDetector.suspicious()) return;
-          """)
-          cambiar("if (g_detector.finish() && g_speed == 0) commitPending(lvl);", """bool speedLimpio = g_detector.finish();
-          	bool tpsLimpio = g_tpsDetector.finish();
-          	if (speedLimpio && tpsLimpio && g_speed == 0 && g_tps == 0) commitPending(lvl);""")
-          cambiar("return g_noclip || g_detector.suspicious() ?", "return g_noclip || g_detector.suspicious() || g_tpsDetector.suspicious() ?")
-
-          # Texto
-          a = s.index("if (g_speed > 0) {")
-          b = s.index("else if (g_noclip) {", a)
-          s = s[:a] + """if (g_speed > 0 || g_tps > 0) {
-          				std::string tag;
-          				if (g_speed > 0 && g_tps > 0) tag = fmt::format("Speedhack {:g}x + TPS {}", g_speed, g_tps);
-          				else if (g_tps > 0) tag = fmt::format("TPS bypass {}", g_tps);
-          				else tag = fmt::format(g_noclip ? "Speedhack: {:g}x" : "Speedhack run {:g}x", g_speed);
-          				if (g_noclip) progress = fmt::format("{} | Deaths: {}", tag, g_deaths);
-          				else if (lvl->isPlatformer()) progress = tag;
-          				else if (g_practice || g_startpos) progress = fmt::format("{}: {}% -> {}%", tag, g_from, objects);
-          				else progress = fmt::format("{}: {}%", tag, objects);
-          			}
-          			""" + s[b:]
-          # fmt exige el formato en tiempo de compilacion
-          cambiar('else tag = fmt::format(g_noclip ? "Speedhack: {:g}x" : "Speedhack run {:g}x", g_speed);',
-                  'else if (g_noclip) tag = fmt::format("Speedhack: {:g}x", g_speed);\n          				else tag = fmt::format("Speedhack run {:g}x", g_speed);')
-
-          cambiar("if (g_noclip || g_speed > 0 || m_player1->m_isDead", "if (g_noclip || g_speed > 0 || g_tps > 0 || m_player1->m_isDead")
-          cambiar("if (!g_noclip && g_speed == 0 && (", "if (!g_noclip && g_speed == 0 && g_tps == 0 && (")
-          cambiar("""g_speed = 0;
-          		g_resetting = true;""", """g_speed = 0;
-          		g_tps = 0;
-          		g_resetting = true;""")
-          cambiar("""g_detector.reset();
-          		g_speed = 0;""", """g_detector.reset();
-          		g_tpsDetector.reset();
-          		g_tps = 0;
-          		g_speed = 0;""")
-
-          # Medicion: contar pasos de fisica y el tiempo que avanzan
-          cambiar('(void) self.setHookPriorityPre("GJBaseGameLayer::update", Priority::Last);\n', """(void) self.setHookPriorityPre("GJBaseGameLayer::update", Priority::Last);
-          		// Primero en la cadena: asi se ve el valor final que dejen otros mods
-          		(void) self.setHookPriorityPre("GJBaseGameLayer::getModifiedDelta", Priority::First);
-          """)
-          cambiar("	void update(float dt) {\n		auto play = PlayLayer::get();", """	double getModifiedDelta(float dt) {
-          		double delta = GJBaseGameLayer::getModifiedDelta(dt);
-          		g_stepDelta = delta;
-          		return delta;
-          	}
-
-          	void processCommands(float dt, bool isHalfTick, bool isLastTick) {
-          		if (!isHalfTick) g_steps++;
-          		GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
-          	}
-
-          	void update(float dt) {
-          		auto play = PlayLayer::get();""")
-          cambiar("""auto now = std::chrono::steady_clock::now();""", """// Algunos bypass actualizan el nivel varias veces por fotograma: la velocidad se mide una
-          			bool primera = g_speedFrame != g_frame;
+          # Algunos mod menus actualizan el nivel varias veces por fotograma: la velocidad se mide una
+          cambiar("""auto now = std::chrono::steady_clock::now();""", """bool primera = g_speedFrame != g_frame;
           			g_speedFrame = g_frame;
           			auto now = std::chrono::steady_clock::now();""")
           cambiar("g_lastFrame = now;\n", "if (primera) g_lastFrame = now;\n")
@@ -732,20 +667,7 @@ jobs:
           cambiar("""		GJBaseGameLayer::update(dt);
           	}
           };
-          """, """		g_steps = 0;
-          		g_stepDelta = 0;
-          		GJBaseGameLayer::update(dt);
-          		if (play && static_cast<GJBaseGameLayer*>(play) == this && !g_resetting && !play->m_hasCompletedLevel
-          			&& m_player1 && !m_player1->m_isDead) {
-          			auto result = g_tpsDetector.frame(g_steps, g_stepDelta, m_gameState.m_timeWarp);
-          			if (result == tps::Result::Clean) commitPending(play->m_level);
-          			else if (result == tps::Result::Confirmed) {
-          				if (g_tps == 0) log::info("TPS bypass detectado: {}", g_tpsDetector.value());
-          				g_tps = g_tpsDetector.value();
-          				g_pending = -1;
-          				taintLevel(play->m_level);
-          			}
-          		}
+          """, """		GJBaseGameLayer::update(dt);
           	}
           };
 

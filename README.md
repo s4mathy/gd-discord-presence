@@ -85,7 +85,7 @@ Auto, Easy, Normal, Hard, Harder, Insane, Demon, Easy Demon, Medium Demon, Hard 
 El contador va pegado al Best 0%: `Best 0%: 62% x2` son las veces que perdiste justo en ese porcentaje. Al pasarte el nivel sale `Best 0%: GG! x5`, las veces que lo completaste.
 
 - Los conteos se guardan por nivel y por porcentaje, y no se borran al cerrar el juego.
-- Solo cuentan los intentos desde 0%, sin noclip, speedhack ni TPS bypass.
+- Solo cuentan los intentos desde 0%, sin noclip ni speedhack.
 - Si tu Best es anterior al mod, el contador aparece cuando vuelvas a llegar a ese porcentaje.
 
 ### Noclip
@@ -119,23 +119,6 @@ El mod no busca ningún menú en concreto: compara el tiempo del juego con el re
 - El intento queda marcado hasta que se reinicie y **no actualiza ningún Best** del mod. El récord guardado por el juego no se modifica.
 - Para no dar falsas alarmas se ignoran las pausas, las cargas y los tirones, y de **0.85x a 1.15x** (incluidos) no se marca; se marca desde **0.84x hacia abajo** y desde **1.16x hacia arriba**.
 - Las funciones que frenan el juego de otra forma (frame stepper, lock delta) pueden marcarse o no, según cómo lo hagan.
-- Probado con simulaciones; todavía no confirmado dentro del juego.
-
-### TPS / physics bypass
-
-El juego normal hace 240 pasos de física por segundo. Si hace más (desde unos 245), el mod lo marca. Por debajo de 240 no se marca nada.
-
-| Caso | Segunda línea |
-|---|---|
-| Normal | `TPS bypass 360: 52%` |
-| Práctica o StartPos | `TPS bypass 480: 35% -> 52%` |
-| Plataforma | `TPS bypass 360` |
-| Con noclip | `TPS bypass 360 \| Deaths: 3` |
-| Con speedhack | `Speedhack 2x + TPS 360: 52%` |
-
-- Tarda alrededor de 1,5 segundos en confirmarlo.
-- El intento no actualiza ningún Best del mod.
-- Se mide lo que el juego hace de verdad: con algunos mod menus el número puede no coincidir exactamente con el que escribiste.
 - Probado con simulaciones; todavía no confirmado dentro del juego.
 
 ### Botón en el menú de pausa
