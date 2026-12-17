@@ -137,8 +137,9 @@ class $modify(DeafenPlayLayer, PlayLayer) {
         }
         // Solo intentos desde 0%: ni practica, ni StartPos, ni plataforma
         if (fields->tried || m_isPracticeMode || m_isTestMode || m_level->isPlatformer()) return;
-        if (m_hasCompletedLevel || !deafen::enabled()) return;
-        if (this->getCurrentPercentInt() < deafen::percent()) return;
+        auto config = deafen::forLevel(m_level);
+        if (m_hasCompletedLevel || !config.enabled) return;
+        if (this->getCurrentPercentInt() < config.percent) return;
         fields->tried = true;
 #ifdef GEODE_IS_ANDROID
         fields->waiting = deafen::remote() ? 0 : 90;

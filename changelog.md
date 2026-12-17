@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.3.0
+- Auto deafen: el % ahora se elige con una barra como la de volumen
+- Tambien puedes escribir el % exacto en el campo de al lado
+- NUEVO: tuerca en la ventana de Discord para poner un auto deafen distinto en cada nivel (activarlo, apagarlo o cambiar su %)
+- Con "Usar el general" un nivel vuelve al ajuste de siempre
+- Tu % de antes se mantiene
+
 ## v1.2.0
 - Quitada la deteccion de TPS / physics bypass: ya no se marca ni cambia el estado
 - El speedhack sigue detectandose igual

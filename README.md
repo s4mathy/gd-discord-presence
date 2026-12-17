@@ -134,7 +134,7 @@ En la columna de botones de la derecha aparece un botón circular con el icono d
 Las dos opciones se guardan. En Android, al desactivar los estados la app auxiliar se detiene: para volver a activarlos, además de marcar la opción, abre la app y pulsa **Start Presence**.
 
 ### Auto deafen
-En la pausa, dentro del botón de Discord, activa **Auto deafen** y elige el porcentaje. Se ensordece al llegar a ese % y vuelve el audio al morir, pasarte el nivel o salir.
+En la pausa, dentro del botón de Discord, activa **Auto deafen** y elige el porcentaje con la barra o escribiéndolo. La **tuerca** de esa ventana abre el ajuste propio del nivel actual (activar, apagar o cambiar el %); con **Usar el general** vuelve al ajuste normal. Se ensordece al llegar a ese % y vuelve el audio al morir, pasarte el nivel o salir.
 
 **Windows** (todavía sin probar): en Discord de escritorio, **Ajustes → Atajos de teclado**, añade **Activar/desactivar ensordecer** con `Ctrl+Shift+F9`. El atajo es un interruptor: si ya estás ensordecido a mano, apaga el auto deafen. La tecla se puede cambiar con **Tecla de ensordecer**; **Default de Discord** pone `Ctrl+Shift+D`, que también conviene añadir en los atajos de Discord para que funcione con el juego en primer plano. Con la tecla no funciona Discord web.
 

@@ -2,6 +2,11 @@
 #include <Geode/Geode.hpp>
 #include <random>
 #include <string>
+#include <functional>
+#include <cmath>
+
+class Slider;
+namespace geode { class TextInput; }
 
 // Opciones guardadas del auto deafen (se cambian en el menu de pausa)
 namespace deafen {
@@ -35,6 +40,43 @@ namespace deafen {
 	std::string keyName();
 	void openKeyPopup();
 #endif
+	// Ajuste por nivel: un solo numero guardado. 0 = sin ajuste propio, +N = activo al N%, -N = apagado (recuerda N%)
+	inline std::string levelKey(GJGameLevel* level) {
+		int id = level->m_levelID.value();
+		return id > 0 ? std::to_string(id) : "local-" + std::string(level->m_levelName);
+	}
+	inline int64_t ownRaw(GJGameLevel* level) {
+		return geode::Mod::get()->getSavedValue<int64_t>("deafen-lv-" + levelKey(level), 0);
+	}
+	inline bool hasOwn(GJGameLevel* level) { return ownRaw(level) != 0; }
+	inline void clearOwn(GJGameLevel* level) { geode::Mod::get()->setSavedValue<int64_t>("deafen-lv-" + levelKey(level), 0); }
+	inline void setOwn(GJGameLevel* level, bool on, int percent) {
+		int64_t value = std::clamp(percent, 1, 99);
+		geode::Mod::get()->setSavedValue<int64_t>("deafen-lv-" + levelKey(level), on ? value : -value);
+	}
+	struct Config { bool enabled; int percent; };
+	inline Config forLevel(GJGameLevel* level) {
+		int64_t raw = level ? ownRaw(level) : 0;
+		if (raw == 0) return {enabled(), percent()};
+		return {raw > 0, static_cast<int>(raw < 0 ? -raw : raw)};
+	}
+
+	// Barra como la de volumen + campo para escribir el % exacto
+	class PercentControl : public cocos2d::CCNode {
+		Slider* m_slider = nullptr;
+		geode::TextInput* m_input = nullptr;
+		int m_percent = 50;
+		std::function<void(int)> m_onChange;
+
+		bool init(float width, int initial, int touchPriority, std::function<void(int)> onChange);
+		void apply(int value, bool fromText, bool fromSlider);
+		void onSlider(cocos2d::CCObject* sender);
+	public:
+		static PercentControl* create(float width, int initial, int touchPriority, std::function<void(int)> onChange);
+		void setPercent(int value);
+	};
+	void openLevelPopup();
+
 	inline void setPercent(int value) {
 		geode::Mod::get()->setSavedValue<int64_t>("deafen-percent", std::clamp(value, 1, 99));
 	}

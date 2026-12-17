@@ -929,7 +929,7 @@ jobs:
         run: |
           import shutil
           from pathlib import Path
-          for f in ("deafen.cpp", "deafen.hpp", "keys.cpp"):
+          for f in ("deafen.cpp", "deafen.hpp", "keys.cpp", "levels.cpp"):
               shutil.copyfile("_deafen/deafen/" + f, "src/" + f)
           p = Path("src/main.cpp")
           s = p.read_text(encoding="utf-8")
@@ -989,18 +989,12 @@ jobs:
 
           cambiar("""	bool init() {
           		if (!Popup::init(340.f, 200.f)) return false;
-          		this->setTitle("Opciones de Discord");""", """	CCLabelBMFont* m_percent = nullptr;
-
-          	void onDeafen(CCObject* sender) {
+          		this->setTitle("Opciones de Discord");""", """	void onDeafen(CCObject* sender) {
           		deafen::setEnabled(!static_cast<CCMenuItemToggler*>(sender)->isToggled());
           	}
 
-          	void onPercent(CCObject* sender) {
-          		deafen::setPercent(deafen::percent() + static_cast<CCNode*>(sender)->getTag());
-          		m_percent->setString(fmt::format("{}%", deafen::percent()).c_str());
-          	}
-
           	void onRemotePopup(CCObject*);
+          	void onLevel(CCObject*) { deafen::openLevelPopup(); }
           #ifdef GEODE_IS_WINDOWS
           	void onKeys(CCObject*) { deafen::openKeyPopup(); }
           #endif
@@ -1013,20 +1007,16 @@ jobs:
           		remote->setPosition({90.f, 35.f});
           		m_buttonMenu->addChild(remote);
           		this->addOption("Auto deafen", deafen::enabled(), menu_selector(RpcOptionsPopup::onDeafen), 135.f);
-          		m_percent = CCLabelBMFont::create(fmt::format("{}%", deafen::percent()).c_str(), "bigFont.fnt");
-          		m_percent->setScale(.55f);
-          		m_percent->setPosition({170.f, 95.f});
-          		m_mainLayer->addChild(m_percent);
-          		int const steps[] = {-10, -1, 1, 10};
-          		float const xs[] = {55.f, 105.f, 235.f, 285.f};
-          		for (int i = 0; i < 4; i++) {
-          			auto button = CCMenuItemSpriteExtra::create(
-          				ButtonSprite::create(fmt::format("{:+}", steps[i]).c_str(), "bigFont.fnt", "GJ_button_04.png", .6f),
-          				this, menu_selector(RpcOptionsPopup::onPercent));
-          			button->setTag(steps[i]);
-          			button->setPosition({xs[i], 95.f});
-          			m_buttonMenu->addChild(button);
-          		}
+          		auto percent = deafen::PercentControl::create(300.f, deafen::percent(), m_buttonMenu->getTouchPriority(), [](int value) {
+          			deafen::setPercent(value);
+          		});
+          		percent->setPosition({170.f, 95.f});
+          		m_mainLayer->addChild(percent);
+          		auto gearSprite = CCSprite::createWithSpriteFrameName("GJ_optionsBtn02_001.png");
+          		gearSprite->setScale(.55f);
+          		auto gear = CCMenuItemSpriteExtra::create(gearSprite, this, menu_selector(RpcOptionsPopup::onLevel));
+          		gear->setPosition({310.f, 255.f});
+          		m_buttonMenu->addChild(gear);
           #ifdef GEODE_IS_WINDOWS
           		auto keys = CCMenuItemSpriteExtra::create(
           			ButtonSprite::create("Tecla de ensordecer", "goldFont.fnt", "GJ_button_04.png", .8f),
